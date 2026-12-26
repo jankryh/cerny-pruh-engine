@@ -37,7 +37,7 @@ main thread (vanilla TS)                       detect.worker.ts
 - **Language.** `lang.ts` picks `cs` if the text has Czech diacritics or Czech stop words above a threshold, otherwise `en`. The user can override it in review, which re-runs detection.
 - **Documents.** PDF: `readPdf(file, { assets, recognizeText })` → detect → `writeAnonymizedPdfWithReport(extraction, replacements, [], { assets })`. DOCX: `readDocx` → `writeAnonymizedDocxWithReport`. Replacement text = `█` repeated once per grapheme of the original. On scans, DocCloak paints over the image and keeps an invisible text layer with `█`. Fail closed: `PdfVerifyError`, `UnsupportedDocumentError` (incl. `unredactable-parts`) or a non-empty `extraction.unredactable` puts the file in status *error* with a Czech/English message, and no output is produced for it. We never pass `allowUnredactable`.
 - **OCR.** DocCloak has no Czech in its language map, so `ocr.ts` passes its own `recognizeText(canvas, region, dpi)`: tesseract.js `createWorker('ces', 1, { workerPath, corePath, langPath, workerBlobURL: false })`, all same-origin, one worker per page in flight (`ocrConcurrency` = min(4, cores − 1)).
-- **Assets (ADR 0002).** `scripts/fetch-assets.mjs` (prebuild) fetches the model, tokenizer and `ces.traineddata` by SHA-256 from `assets.lock.json` and copies the pdf.js / tesseract / Liberation files from node_modules into `public/`. Nothing large is committed. `scripts/check-dist.mjs` rejects any file > 25 MB and any `ort-wasm*`.
+- **Assets (ADR 0002).** `scripts/fetch-assets.mjs` (prebuild) fetches the model, tokenizer, `ces.traineddata` and `eng.traineddata` by SHA-256 from `assets.lock.json` and copies the pdf.js / tesseract / Liberation files from node_modules into `public/`. Nothing large is committed. `scripts/check-dist.mjs` rejects any file > 25 MB and any `ort-wasm*`.
 - **Offline / privacy.** A service worker (`src/sw.ts`, hand-written, no Workbox) precaches the app shell and the model on install and caches other same-origin assets on first use. `public/_headers` sets the CSP and the security headers. `localStorage` holds only the UI language; documents and findings live in memory only.
   CSP: `default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' blob: data:; style-src 'self'; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`.
 - **Hosting.** Cloudflare Workers static assets (`wrangler.jsonc`, `assets.directory = dist`, no Worker script). Staging is `pruh-engine.kryhut.dev` with `X-Robots-Tag: noindex` and `<meta name="robots" content="noindex">`. `npm run deploy` = build + check-dist + `wrangler deploy`, run manually. The swap to pruh.kryhut.dev happens only after Honza approves.
@@ -137,21 +137,22 @@ Tags: **[unit]** vitest (Node, may load the real model from `public/model/`), **
 - **M1-AC-34** [e2e] Busy states: during model loading a progress indicator with a percentage is shown, and during OCR "Strana x / y"; errors from AC-18 show the localized message.
 - **M1-AC-35** [unit] `npm run check:dist` passes on the build: no file > 25 MB, no `ort-wasm*`, `model_q4e.onnx` and `ces.traineddata` present with lock-file hashes.
 - **M1-AC-36** [manual] `npm run deploy` publishes to `pruh-engine.kryhut.dev`; `curl -sI` shows the CSP and `X-Robots-Tag: noindex`; on the live site the AC-22 flow works with DevTools showing only same-origin requests.
+- **M1-AC-37** [unit] (owner decision Q3, part B) English scans: `eng.traineddata` is self-hosted (pinned in `assets.lock.json`, checked by AC-12/AC-35). OCR runs with `ces+eng`, unless the user picked one language, then that one only. Fixture `sample-en-scan.pdf` (generated like the CZ scan): ≥ 18/20 (90 %) expected items covered, 0 expected strings in the re-OCRed output and its text layer. AC-17 (CZ scan ≥ 23/25) must still pass with `ces+eng`. (Tagged slow.)
 
 ### 9. Implementation split (stacked branches)
 - **A** (`feat/<card>-core`): AC-01…13. Project scaffold (Vite+TS, vitest, eslint, Playwright config), `src/detect/*`, `src/worker/*`, `scripts/fetch-assets.mjs` + `assets.lock.json`, `scripts/gen-fixtures.mjs` + committed fixtures (CZ text/PDF/DOCX/scan, EN text/PDF/DOCX, control), the `spike/` folder removed, rules ported from `spike/rules.mjs` with fixes (p. č., anchored signing date, blank-line clip).
-- **B** (`feat/<card>-io`, on A): AC-14…21. `src/io/*`, vitest Node setup (jsdom DOMParser, @napi-rs/canvas factory, `file:` fetch).
+- **B** (`feat/<card>-io`, on A): AC-14…21 and AC-37. `src/io/*`, vitest Node setup (jsdom DOMParser, @napi-rs/canvas factory, `file:` fetch).
 - **C** (`feat/<card>-ui`, on B): AC-22…36. `src/ui/*`, `src/sw.ts`, `public/_headers`, manifest, `wrangler.jsonc`, `scripts/check-dist.mjs`, `docs/M1-manual-checks.md`, staging deploy (Q8).
 
-### 10. Open questions (proposed defaults; Honza decides at the gate)
+### 10. Open questions — ANSWERED 2026-12-26 (Q3 yes, Q8 Hermes deploys, all others default)
 - **Q1** Scope size: English rules + sample cost ~60 lines in the spike and measured 20/20, so M1 stays as is. *Fallback if part A overruns:* move NI/SSN/UK postcode/US ZIP to M2 and keep IBAN + card + `+` phone + English UI in M1.
 - **Q2** Redacted text in PDFs: `█` per character, so the bar width ≈ the original width (inherent to layout-preserving redaction). *Default:* accept; no fixed-width option in M1.
-- **Q3** English scans: `eng.traineddata` adds 4.1 MB. *Default:* not in M1; English scans run through `ces` OCR (Latin script works, no measured guarantee).
+- **Q3** English scans: `eng.traineddata` adds 4.1 MB. **ANSWERED (owner): yes, in M1** → M1-AC-37.
 - **Q4** PDF preview: extracted text, not page renders. *Default:* text in M1; `openPdfPreview` page view in M2.
 - **Q5** First-visit size ≈ 33 MB. *Default:* precache shell + model; lazy-cache OCR and pdf.js assets on first use.
 - **Q6** Output file names `<base>_zacerneno.<ext>` / `<base>_redacted.<ext>`. *Default:* as stated.
 - **Q7** "Powered by newmean.ai" credit (requested, not required by the licence). *Default:* yes, on the About/licences panel together with the Apache-2.0 notices of `@newmean-ai/pii`, `@doccloak/core`, tesseract.js, pdf.js and the Liberation fonts (OFL).
-- **Q8** Staging deploy needs Cloudflare credentials on the machine that runs `npm run deploy`. *Default:* part C prepares everything and Honza runs `npx wrangler login && npm run deploy` once; AC-36 is checked after that.
+- **Q8** Staging deploy needs Cloudflare credentials. **ANSWERED (owner): Hermes deploys from server2** with `CLOUDFLARE_API_TOKEN` (already in its env); part C prepares `npm run deploy` and returns a `deploy_request`, Hermes runs it and checks AC-36. Honza runs nothing.
 - **Q9** PDF metadata: DocCloak drops annotations, forms, bookmarks, attachments and XMP, and sets the dates to 2000-01-01. *Default:* accept and mention it in the UI help text.
 
 ### 11. Rejected alternatives

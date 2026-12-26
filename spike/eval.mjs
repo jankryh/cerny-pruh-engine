@@ -2,7 +2,7 @@
 // Usage: node eval.mjs [path/to/text] [path/to/expected.json]
 import { readFile } from "node:fs/promises";
 import { createRedactor } from "@newmean-ai/pii";
-import { detectRules, mergeSpans } from "./rules.mjs";
+import { detectRules, mergeSpans, propagate } from "./rules.mjs";
 
 const textPath = process.argv[2] ?? "../tests/fixtures/sample.txt";
 const expPath = process.argv[3] ?? "../tests/fixtures/sample.expected.json";
@@ -20,7 +20,8 @@ const tLoad = performance.now() - t0;
 const t1 = performance.now();
 const model = (await redactor.detect(text)).map((s) => ({ ...s, source: "model" }));
 const tDetect = performance.now() - t1;
-const rules = detectRules(text);
+const lang = process.env.LANG_RULES ?? (textPath.includes("-en") ? "en" : "cs");
+const rules = detectRules(text, lang);
 
 // Ground-truth occurrences: every place each expected value occurs.
 const occ = items.flatMap((it) => {
@@ -64,3 +65,5 @@ console.log("model spans:", JSON.stringify(model.map((s) => [s.label, text.slice
 score("model alone", model);
 score("rules alone", rules);
 score("model + rules", [...model, ...rules]);
+score("model + rules + propagation", propagate(text, [...model, ...rules]));
+console.log(`(rules language: ${lang})`);

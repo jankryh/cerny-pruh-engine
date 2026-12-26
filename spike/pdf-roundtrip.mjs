@@ -3,9 +3,11 @@ import { readFile, writeFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { readPdf, writeAnonymizedPdfWithReport } from "@doccloak/core/pdf";
 import { createRedactor } from "@newmean-ai/pii";
-import { detectRules, mergeSpans } from "./rules.mjs";
+import { detectRules, mergeSpans, propagate } from "./rules.mjs";
 
-const file = process.argv[2] ?? "out/sample.pdf";
+const S = process.env.SAMPLE ?? "sample";
+const LANG = S.endsWith("-en") ? "en" : "cs";
+const file = process.argv[2] ?? `out/${S}.pdf`;
 const nm = new URL("node_modules/", import.meta.url).href;
 // Node's fetch has no file: support; DocCloak fetches fonts/cmaps through it.
 const realFetch = globalThis.fetch;
@@ -18,14 +20,14 @@ const assets = {
 };
 const localFetch = async (url) => new Response(await readFile(new URL(url).pathname.replace(/^\/model\//, "./model/")));
 const redactor = await createRedactor({ size: "large", modelUrl: "http://local/model/", fetch: localFetch, cache: false });
-const { items } = JSON.parse(await readFile("../tests/fixtures/sample.expected.json", "utf8"));
+const { items } = JSON.parse(await readFile(`../tests/fixtures/${S}.expected.json`, "utf8"));
 
 const bytes = new Uint8Array(await readFile(file));
 const t0 = performance.now();
 const ex = await readPdf(bytes, { assets });
 console.log(`readPdf ${(performance.now() - t0).toFixed(0)} ms, ${ex.plainText.length} chars, unredactable=${JSON.stringify(ex.unredactable)} warnings=${JSON.stringify(ex.warnings)}`);
 const text = ex.plainText;
-const spans = mergeSpans([...(await redactor.detect(text)), ...detectRules(text)]);
+const spans = mergeSpans(propagate(text, [...(await redactor.detect(text)), ...detectRules(text, LANG)]));
 const missedInExtraction = items.filter((it) => !text.includes(it.value)).map((it) => it.value);
 console.log("expected values not verbatim in extracted text:", JSON.stringify(missedInExtraction));
 const reps = spans.map((s) => ({ start: s.start, end: s.end, replacement: "█".repeat(Math.max(1, [...text.slice(s.start, s.end)].length)) }));

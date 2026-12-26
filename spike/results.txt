@@ -1,5 +1,5 @@
 package 1.7.3, model 1.1.0 large/q4e, engine builtin, verified true
-load 201 ms, detect 1159 ms on 2183 chars
+load 201 ms, detect 1109 ms on 2183 chars
 model spans: [["PERSON","Jaroslav Kubíček"],["DATE_OF_BIRTH","14. 3. 1978"],["ID_NUMBER","780314/5273"],["ADDRESS","Lipová 1287/14, 602 00 Brno"],["PHONE","+420 604 218 937"],["EMAIL","jaroslav.kubicek@example.com"],["ID_NUMBER","19-7031582607/0100"],["PERSON","Markéta Holubová"],["DATE_OF_BIRTH","2. 11. 1985"],["ID_NUMBER","856102/4186"],["ADDRESS","Na Výsluní 452, 664 34 Kuřim"],["PHONE","731 455 902"],["EMAIL","marketa.holubova@example.com"],["ID_NUMBER","4829106702/0800"],["ID_NUMBER","27619044"],["ADDRESS","Masarykova 118/7, 602 00 Brno"],["PERSON","Petrem Doležalem"],["PHONE","545 210 336"],["FINANCIAL","19-7031582607/0100"],["FINANCIAL","4829106702/0800"],["PERSON","Alena Kubíčková"],["PERSON","Tomášem Holubem"],["PERSON","Jaroslav Kubíček"],["PERSON","Markéta Holubová"],["PERSON","Alena Kubíčková"]]
 
 ## model alone
@@ -64,3 +64,25 @@ precision spans: 30/30; chars: 437/437 (100.0 %)
 | signing_date | 1/1 |  |
 false-positive spans: []
 over-redacted chars: []
+
+## model + rules + propagation
+recall items: 25/25
+precision spans: 30/30; chars: 437/437 (100.0 %)
+| type | found/total | missed |
+| name | 3/3 |  |
+| date_of_birth | 2/2 |  |
+| birth_number | 2/2 |  |
+| address | 2/2 |  |
+| phone | 3/3 |  |
+| email | 2/2 |  |
+| bank_account | 2/2 |  |
+| ico | 1/1 |  |
+| company_seat | 1/1 |  |
+| parcel | 2/2 |  |
+| health | 1/1 |  |
+| relative | 2/2 |  |
+| signing_place | 1/1 |  |
+| signing_date | 1/1 |  |
+false-positive spans: []
+over-redacted chars: []
+(rules language: cs)

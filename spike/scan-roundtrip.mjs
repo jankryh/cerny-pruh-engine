@@ -5,7 +5,7 @@ import { createCanvas } from "@napi-rs/canvas";
 import { createWorker } from "tesseract.js";
 import { readPdf, writeAnonymizedPdfWithReport } from "@doccloak/core/pdf";
 import { createRedactor } from "@newmean-ai/pii";
-import { detectRules, mergeSpans } from "./rules.mjs";
+import { detectRules, mergeSpans, propagate } from "./rules.mjs";
 
 const variant = process.argv[2] ?? "fast";
 const nm = new URL("node_modules/", import.meta.url).href;
@@ -38,7 +38,7 @@ console.log(`readPdf+OCR(${variant}) ${(performance.now() - t0).toFixed(0)} ms, 
 const squash = (s) => s.replace(/\s+/g, "");
 const notInOcr = items.filter((it) => !squash(text).includes(squash(it.value))).map((it) => it.value);
 console.log(`expected values present in OCR text (whitespace-insensitive): ${items.length - notInOcr.length}/${items.length}; garbled: ${JSON.stringify(notInOcr)}`);
-const spans = mergeSpans([...(await redactor.detect(text)), ...detectRules(text)]);
+const spans = mergeSpans(propagate(text, [...(await redactor.detect(text)), ...detectRules(text, "cs")]));
 // Recall on OCR text: item counts as found when its (whitespace-insensitive) occurrence is fully covered.
 const covered = (it) => { const v = squash(it.value); const map = []; let sq = ""; for (let k = 0; k < text.length; k++) if (!/\s/.test(text[k])) { map.push(k); sq += text[k]; }
   let i = sq.indexOf(v); if (i < 0) return false; for (; i >= 0; i = sq.indexOf(v, i + 1)) for (let j = i; j < i + v.length; j++) if (!spans.some((s) => s.start <= map[j] && map[j] < s.end)) return false; return true; };

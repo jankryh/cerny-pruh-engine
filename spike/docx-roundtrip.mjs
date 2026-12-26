@@ -6,22 +6,24 @@ const { window } = new JSDOM("");
 globalThis.DOMParser = window.DOMParser; globalThis.XMLSerializer = window.XMLSerializer; globalThis.Node ??= window.Node;
 const { readDocx, writeAnonymizedDocxWithReport } = await import("@doccloak/core/dom");
 const { createRedactor } = await import("@newmean-ai/pii");
-const { detectRules, mergeSpans } = await import("./rules.mjs");
+const { detectRules, mergeSpans, propagate } = await import("./rules.mjs");
+const S = process.env.SAMPLE ?? "sample";
+const LANG = S.endsWith("-en") ? "en" : "cs";
 
 const localFetch = async (url) => new Response(await readFile(new URL(url).pathname.replace(/^\/model\//, "./model/")));
 const redactor = await createRedactor({ size: "large", modelUrl: "http://local/model/", fetch: localFetch, cache: false });
-const { items } = JSON.parse(await readFile("../tests/fixtures/sample.expected.json", "utf8"));
+const { items } = JSON.parse(await readFile(`../tests/fixtures/${S}.expected.json`, "utf8"));
 
-const file = new File([await readFile("out/sample.docx")], "sample.docx");
+const file = new File([await readFile(`out/${S}.docx`)], `${S}.docx`);
 const ex = await readDocx(file);
 const text = ex.plainText;
 console.log(`readDocx ${text.length} chars, unredactable=${JSON.stringify(ex.unredactable)} warnings=${JSON.stringify(ex.warnings)}`);
 console.log("expected values not verbatim in extracted text:", JSON.stringify(items.filter((it) => !text.includes(it.value)).map((it) => it.value)));
-const spans = mergeSpans([...(await redactor.detect(text)), ...detectRules(text)]);
+const spans = mergeSpans(propagate(text, [...(await redactor.detect(text)), ...detectRules(text, LANG)]));
 const reps = spans.map((s) => ({ start: s.start, end: s.end, replacement: "█".repeat([...text.slice(s.start, s.end)].length) }));
 const res = await writeAnonymizedDocxWithReport(ex, reps);
 const buf = Buffer.from(await res.blob.arrayBuffer());
-await writeFile("out/sample.redacted.docx", buf);
+await writeFile(`out/${S}.redacted.docx`, buf);
 // Re-extract: every XML part of the output, tags stripped and runs joined.
 const zip = await JSZip.loadAsync(buf);
 let all = "";

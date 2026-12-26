@@ -1,5 +1,5 @@
 package 1.7.3, model 1.1.0 large/q4e, engine builtin, verified true
-load 199 ms, detect 288 ms on 571 chars
+load 209 ms, detect 280 ms on 571 chars
 model spans: [["PERSON","Radek Šimůnek"],["ID_NUMBER","7803145273"],["ADDRESS","Komenského 33, 779 00 Olomouc"],["PHONE","777 120 448"],["PERSON","Ivanu Šimůnkovou"],["ID_NUMBER","27619044"],["EMAIL","radek.simunek@example.org"],["DATE_OF_BIRTH","14. 3. 1978"]]
 
 ## model alone
@@ -61,3 +61,24 @@ precision spans: 12/13; chars: 154/162 (95.1 %)
 | signing_date | 1/1 |  |
 false-positive spans: ["3. 2. 2025"]
 over-redacted chars: ["3. 2. 2025"]
+
+## model + rules + propagation
+recall items: 12/13
+precision spans: 12/13; chars: 154/162 (95.1 %)
+| type | found/total | missed |
+| name | 1/1 |  |
+| birth_number | 1/1 |  |
+| address | 1/1 |  |
+| phone | 1/1 |  |
+| relative | 1/1 |  |
+| ico | 1/1 |  |
+| bank_account | 1/1 |  |
+| email | 1/1 |  |
+| date_of_birth | 1/1 |  |
+| health | 1/1 |  |
+| parcel | 0/1 | 512/3 |
+| signing_place | 1/1 |  |
+| signing_date | 1/1 |  |
+false-positive spans: ["3. 2. 2025"]
+over-redacted chars: ["3. 2. 2025"]
+(rules language: cs)

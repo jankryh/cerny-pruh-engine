@@ -9,3 +9,7 @@ public/tesseract/
 spike/model/
 spike/tessdata/
 spike/out/
+test-results/
+playwright-report/
+public/pdfjs/
+public/fonts/

@@ -15,7 +15,7 @@ Vite + TypeScript (vanilla DOM, Web Worker), vitest, Playwright (Chromium). Dete
 - Lint:    `npm run lint`
 - Fixtures: `npm run fixtures`
 - Dist guard: `npm run check:dist`
-- Deploy (manual, staging): `npm run deploy` (Hermes runs it on server2)
+- Deploy (manual, staging): `npm run deploy` (the maintainer deploys)
 
 ## Conventions
 - Branches: `feat/<card-id>-<slug>`; never push to `main`; merge via PR by the owner only.
@@ -34,10 +34,10 @@ Vite + TypeScript (vanilla DOM, Web Worker), vitest, Playwright (Chromium). Dete
 - `tests/fixtures/` own fictional samples + `*.expected.json`; `tests/e2e/` Playwright
 - `public/model/`, `public/tesseract/` are build-time downloads, git-ignored
 ## Clean-room rule
-Never read, copy or port code, texts or sample files from `~/Projects/anonymizace/mirror` or `~/Projects/anonymizace/www` (third-party, no licence). Only design tokens from `~/Projects/anonymizace/vzhled/` may be reused. Sample documents are our own fictional ones in `tests/fixtures/`.
+Do not copy code, texts or samples from other anonymisation tools; only original work and the listed open-source dependencies. Design tokens and fonts come from the maintainer's own pruh.kryhut.dev design. Sample documents are our own fictional ones in `tests/fixtures/`.
 
 ## Privacy
 No runtime network requests except same-origin static assets; no analytics, no server, no restore/placeholder-map feature. Models and OCR data are self-hosted, never fetched from Hugging Face or CDNs at runtime.
 
-## Git workflow on server2
-Push `feat/<card-id>-<slug>` branches to `origin` (deploy key, no `gh` here) and return `pr_request` metadata (branch, title, body). Hermes opens the PR from the Mac. Public-repo hygiene: no `user:pw@host` or token-like literals, even in tests.
+## Git workflow
+Push `feat/<id>-<slug>` branches to `origin` and open a PR; the owner merges. Public-repo hygiene: no `user:pw@host` or token-like literals, even in tests (`npm run lint` runs `scripts/check-no-url-credentials.sh`).

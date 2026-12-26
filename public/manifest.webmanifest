@@ -1,0 +1,12 @@
+{
+  "name": "Černý pruh",
+  "short_name": "Černý pruh",
+  "description": "Začernění osobních údajů v dokumentech přímo v prohlížeči.",
+  "lang": "cs",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [{ "src": "/ikona.svg", "type": "image/svg+xml", "sizes": "any", "purpose": "any" }]
+}

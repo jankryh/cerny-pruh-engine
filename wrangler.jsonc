@@ -1,0 +1,13 @@
+{
+  // Static assets only (no Worker script). Production on pruh.kryhut.dev; pruh-engine.kryhut.dev stays as a second hostname.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "pruh-engine",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  },
+  "routes": [{ "pattern": "pruh.kryhut.dev", "custom_domain": true }, { "pattern": "pruh-engine.kryhut.dev", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false
+}

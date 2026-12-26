@@ -1,0 +1,46 @@
+{
+  "name": "cerny-pruh-engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Browser-only redaction of personal data in Czech and English documents",
+  "license": "MIT",
+  "author": "Jan Kryhut",
+  "repository": "github:jankryh/cerny-pruh-engine",
+  "scripts": {
+    "prebuild": "node scripts/fetch-assets.mjs",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "pretest": "node scripts/fetch-assets.mjs",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "lint": "bash scripts/check-no-url-credentials.sh && eslint . && tsc --noEmit",
+    "fixtures": "node scripts/gen-fixtures.mjs",
+    "check:dist": "node scripts/check-dist.mjs",
+    "deploy": "npm run build && npm run check:dist && wrangler deploy"
+  },
+  "devDependencies": {
+    "@cantoo/fontkit": "2.0.12",
+    "@cantoo/pdf-lib": "2.11.1",
+    "@eslint/js": "10.0.1",
+    "@napi-rs/canvas": "1.2.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
+    "eslint": "10.17.0",
+    "globals": "17.15.1",
+    "jsdom": "27.4.0",
+    "jszip": "3.10.1",
+    "pdfjs-dist": "6.3.289",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "vite": "8.4.6",
+    "vitest": "5.1.2",
+    "wrangler": "4.177.0"
+  },
+  "dependencies": {
+    "@doccloak/core": "0.18.3",
+    "@newmean-ai/pii": "1.7.3",
+    "tesseract.js": "7.0.0"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "source": "tests/fixtures/control.txt",
+  "note": "Held-out control text written after the rules, with other spellings (RČ without slash, IČ:, č. ú., p. č., 'Narozen dne'). Fictional.",
+  "items": [
+    { "id": 1,  "type": "name",          "value": "Radek Šimůnek" },
+    { "id": 2,  "type": "birth_number",  "value": "7803145273" },
+    { "id": 3,  "type": "address",       "value": "Komenského 33, 779 00 Olomouc" },
+    { "id": 4,  "type": "phone",         "value": "777 120 448" },
+    { "id": 5,  "type": "relative",      "value": "Ivanu Šimůnkovou" },
+    { "id": 6,  "type": "ico",           "value": "27619044" },
+    { "id": 7,  "type": "bank_account",  "value": "4829106702/0800" },
+    { "id": 8,  "type": "email",         "value": "radek.simunek@example.org" },
+    { "id": 9,  "type": "date_of_birth", "value": "14. 3. 1978" },
+    { "id": 10, "type": "health",        "value": "cukrovkou" },
+    { "id": 11, "type": "parcel",        "value": "512/3" },
+    { "id": 12, "type": "signing_place", "value": "Olomouci" },
+    { "id": 13, "type": "signing_date",  "value": "7. 10. 2026" },
+    { "id": 14, "type": "cadastral_area", "value": "Hodolany" }
+  ]
+}

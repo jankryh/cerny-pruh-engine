@@ -1,9 +1,8 @@
 name: CI
 on: [push, pull_request]
 jobs:
-  test:
+  hygiene:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # TODO: setup language + run test/lint commands from AGENTS.md
-      - run: echo "configure CI per AGENTS.md"
+      - run: bash scripts/check-no-url-credentials.sh

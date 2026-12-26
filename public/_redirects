@@ -1,0 +1,8 @@
+# pruh.kryhut.dev used to be another app: old URLs land on the new home (Návod = /#navod)
+/anonymizace/* /:splat 301
+/vratit-udaje* / 301
+/navod* /#navod 301
+/jak-to-funguje* / 301
+/co-anonymizujeme* / 301
+/co-rika-zakon* / 301
+/podnet* / 301

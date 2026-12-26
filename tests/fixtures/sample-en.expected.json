@@ -1,0 +1,26 @@
+{
+  "source": "tests/fixtures/sample-en.txt",
+  "note": "Fictional data only. Uses reserved fiction ranges where they exist (Ofcom 07700 900xxx, US 555-01xx, documented example IBAN GB29 NWBK..., retired SSN 219-09-9999). IBAN mod 97 and card Luhn checksums are valid. An item counts as found only if every occurrence is fully covered.",
+  "items": [
+    { "id": 1,  "type": "name",          "value": "Oliver James Whitcombe" },
+    { "id": 2,  "type": "date_of_birth", "value": "12 April 1981" },
+    { "id": 3,  "type": "address",       "value": "27 Larkspur Avenue, Didsbury, Manchester M20 6RT" },
+    { "id": 4,  "type": "ni_number",     "value": "AB 12 34 56 C" },
+    { "id": 5,  "type": "phone",         "value": "+44 7700 900123" },
+    { "id": 6,  "type": "email",         "value": "oliver.whitcombe@example.co.uk" },
+    { "id": 7,  "type": "iban",          "value": "GB29 NWBK 6016 1331 9268 19" },
+    { "id": 8,  "type": "name",          "value": "Emily Rose Carter" },
+    { "id": 9,  "type": "date_of_birth", "value": "03/09/1990" },
+    { "id": 10, "type": "address",       "value": "418 Maple Street, Apt 5B, Cambridge, MA 02139" },
+    { "id": 11, "type": "ssn",           "value": "219-09-9999" },
+    { "id": 12, "type": "phone",         "value": "+1 202 555 0147" },
+    { "id": 13, "type": "email",         "value": "emily.carter@example.com" },
+    { "id": 14, "type": "card",          "value": "4917 6123 4567 8904" },
+    { "id": 15, "type": "iban",          "value": "CZ87 0800 0000 0048 2910 6702" },
+    { "id": 16, "type": "health",        "value": "type 1 diabetes" },
+    { "id": 17, "type": "relative",      "value": "Hannah Whitcombe" },
+    { "id": 18, "type": "relative",      "value": "Daniel Carter" },
+    { "id": 19, "type": "signing_place", "value": "Stockport" },
+    { "id": 20, "type": "signing_date",  "value": "21 November 2026" }
+  ]
+}

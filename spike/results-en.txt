@@ -1,0 +1,84 @@
+package 1.7.3, model 1.1.0 large/q4e, engine builtin, verified true
+load 198 ms, detect 643 ms on 1381 chars
+model spans: [["PERSON","Oliver James Whitcombe"],["DATE_OF_BIRTH","12 April 1981"],["ADDRESS","27 Larkspur Avenue, Didsbury, Manchester M20 6RT"],["ID_NUMBER","AB 12 34 56 C"],["PHONE","+44 7700 900123"],["EMAIL","oliver.whitcombe@example.co.uk"],["FINANCIAL","GB29 NWBK 6016 1331 9268 19"],["PERSON","Emily Rose Carter"],["DATE_OF_BIRTH","03/09/1990"],["ADDRESS","418 Maple Street, Apt 5B, Cambridge, MA 02139"],["ID_NUMBER","219-09-9999"],["PHONE","+1 202 555 0147"],["EMAIL","emily.carter@example.com"],["FINANCIAL","4917 6123 4567 8904"],["FINANCIAL","CZ87 0800 0000 0048 2910 6702\n\n1."],["PERSON","Hannah Whitcombe"],["PERSON","Daniel Carter"],["PERSON","Oliver James Whitcombe"],["PERSON","Rose Carter"]]
+
+## model alone
+recall items: 16/20
+precision spans: 19/19; chars: 354/358 (98.9 %)
+| type | found/total | missed |
+| name | 1/2 | Emily Rose Carter |
+| date_of_birth | 2/2 |  |
+| address | 2/2 |  |
+| ni_number | 1/1 |  |
+| phone | 2/2 |  |
+| email | 2/2 |  |
+| iban | 2/2 |  |
+| ssn | 1/1 |  |
+| card | 1/1 |  |
+| health | 0/1 | type 1 diabetes |
+| relative | 2/2 |  |
+| signing_place | 0/1 | Stockport |
+| signing_date | 0/1 | 21 November 2026 |
+false-positive spans: []
+over-redacted chars: ["CZ87 0800 0000 0048 2910 6702\n\n1."]
+
+## rules alone
+recall items: 14/20
+precision spans: 18/18; chars: 261/261 (100.0 %)
+| type | found/total | missed |
+| name | 0/2 | Oliver James Whitcombe; Emily Rose Carter |
+| date_of_birth | 2/2 |  |
+| address | 0/2 | 27 Larkspur Avenue, Didsbury, Manchester M20 6RT; 418 Maple Street, Apt 5B, Cambridge, MA 02139 |
+| ni_number | 1/1 |  |
+| phone | 2/2 |  |
+| email | 2/2 |  |
+| iban | 2/2 |  |
+| ssn | 1/1 |  |
+| card | 1/1 |  |
+| health | 1/1 |  |
+| relative | 0/2 | Hannah Whitcombe; Daniel Carter |
+| signing_place | 1/1 |  |
+| signing_date | 1/1 |  |
+false-positive spans: []
+over-redacted chars: []
+
+## model + rules
+recall items: 19/20
+precision spans: 22/22; chars: 390/394 (99.0 %)
+| type | found/total | missed |
+| name | 1/2 | Emily Rose Carter |
+| date_of_birth | 2/2 |  |
+| address | 2/2 |  |
+| ni_number | 1/1 |  |
+| phone | 2/2 |  |
+| email | 2/2 |  |
+| iban | 2/2 |  |
+| ssn | 1/1 |  |
+| card | 1/1 |  |
+| health | 1/1 |  |
+| relative | 2/2 |  |
+| signing_place | 1/1 |  |
+| signing_date | 1/1 |  |
+false-positive spans: []
+over-redacted chars: ["CZ87 0800 0000 0048 2910 6702\n\n1."]
+
+## model + rules + propagation
+recall items: 20/20
+precision spans: 22/22; chars: 395/399 (99.0 %)
+| type | found/total | missed |
+| name | 2/2 |  |
+| date_of_birth | 2/2 |  |
+| address | 2/2 |  |
+| ni_number | 1/1 |  |
+| phone | 2/2 |  |
+| email | 2/2 |  |
+| iban | 2/2 |  |
+| ssn | 1/1 |  |
+| card | 1/1 |  |
+| health | 1/1 |  |
+| relative | 2/2 |  |
+| signing_place | 1/1 |  |
+| signing_date | 1/1 |  |
+false-positive spans: []
+over-redacted chars: ["CZ87 0800 0000 0048 2910 6702\n\n1."]
+(rules language: en)

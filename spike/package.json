@@ -1,0 +1,1 @@
+{"name":"spike","private":true,"type":"module","dependencies":{"@doccloak/core":"0.18.3","@newmean-ai/pii":"1.7.3"},"devDependencies":{"esbuild":"0.28.2","jsdom":"27.4.0"}}

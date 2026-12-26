@@ -1,0 +1,14 @@
+readPdf+OCR(fast) 5384 ms, 2181 chars, unredactable=[], warnings=2
+expected values present in OCR text (whitespace-insensitive): 23/25; garbled: ["jaroslav.kubicek@example.com","marketa.holubova@example.com"]
+recall on OCR text (strict, value verbatim): 23/25; missed: ["jaroslav.kubicek@example.com","marketa.holubova@example.com"]
+e-mail as OCR read it: "jaroslav.kubicek($example.com" covered=true
+e-mail as OCR read it: "marketa.holubova(©example.com" covered=true
+write 1875 ms; scanPages=0,1 rasterized= warnings=["page 1: scan with an OCR text layer; the values are painted over in the picture with their placeholders and the page is exported as an image, with its text (placeholders in place of the values) as an invisible layer","page 2: scan with an OCR text layer; the values are painted over in the picture with their placeholders and the page is exported as an image, with its text (placeholders in place of the values) as an invisible layer"]
+re-OCR leaks: []; text-layer leaks: []
+readPdf+OCR(bestint) 6765 ms, 2183 chars, unredactable=[], warnings=2
+expected values present in OCR text (whitespace-insensitive): 23/25; garbled: ["jaroslav.kubicek@example.com","marketa.holubova@example.com"]
+recall on OCR text (strict, value verbatim): 23/25; missed: ["jaroslav.kubicek@example.com","marketa.holubova@example.com"]
+e-mail as OCR read it: "jaroslav.kubicek(wďexample.com" covered=true
+e-mail as OCR read it: "marketa.holubova(wďexample.com" covered=true
+write 1826 ms; scanPages=0,1 rasterized= warnings=["page 1: scan with an OCR text layer; the values are painted over in the picture with their placeholders and the page is exported as an image, with its text (placeholders in place of the values) as an invisible layer","page 2: scan with an OCR text layer; the values are painted over in the picture with their placeholders and the page is exported as an image, with its text (placeholders in place of the values) as an invisible layer"]
+re-OCR leaks: []; text-layer leaks: []

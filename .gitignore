@@ -1,3 +1,11 @@
 .env
 *.log
 .DS_Store
+node_modules/
+dist/
+# build-time fetched binaries (checksum-pinned, never committed)
+public/model/
+public/tesseract/
+spike/model/
+spike/tessdata/
+spike/out/

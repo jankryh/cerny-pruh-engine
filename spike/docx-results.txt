@@ -1,0 +1,8 @@
+readDocx 2183 chars, unredactable=[] warnings=[]
+expected values not verbatim in extracted text: []
+warnings=[]; leaked expected values: 0 []
+
+Prodávající:
+████████████████, nar. ███████████, r. č. ███████████
+bytem ███████████████████████████
+telefon: ████████████████, e-mail: ████████████████████████████

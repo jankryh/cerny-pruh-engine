@@ -1,13 +1,13 @@
 # Černý pruh engine
 
 ## 🇨🇿 Česky
-Statická webová aplikace, která přímo v prohlížeči začerní osobní údaje v českých a anglických dokumentech (text, PDF včetně skenů, DOCX, dávky do zipu). Nic se nenahrává na server, po prvním načtení funguje i offline. Specifikace: [SPEC.md](SPEC.md), rozhodnutí: [docs/adr/](docs/adr/), ruční kontroly a nasazení: [docs/M1-manual-checks.md](docs/M1-manual-checks.md).
+**Aplikace běží na [pruh.kryhut.dev](https://pruh.kryhut.dev).** Statická webová aplikace, která přímo v prohlížeči začerní osobní údaje v českých a anglických dokumentech (text, PDF včetně skenů, DOCX, dávky do zipu). Nic se nenahrává na server, po prvním načtení funguje i offline. Specifikace: [SPEC.md](SPEC.md), rozhodnutí: [docs/adr/](docs/adr/), ruční kontroly a nasazení: [docs/M1-manual-checks.md](docs/M1-manual-checks.md).
 
 ```sh
 npm ci
 npm run build && npm run preview   # http://localhost:4173
 npm test && npm run e2e && npm run lint
-npm run deploy                     # jen staging pruh-engine.kryhut.dev, vyžaduje CLOUDFLARE_API_TOKEN
+npm run deploy                     # pruh.kryhut.dev (+ pruh-engine.kryhut.dev), vyžaduje CLOUDFLARE_API_TOKEN
 ```
 
 
@@ -21,13 +21,13 @@ npm run deploy                     # jen staging pruh-engine.kryhut.dev, vyžadu
 MIT, viz [LICENSE](LICENSE). Použité knihovny a fonty: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## 🇬🇧 English
-A static web app that blacks out personal data in Czech and English documents entirely in the browser (text, PDF incl. scans, DOCX, batches as a zip). Nothing is uploaded; after the first load it works offline. Spec: [SPEC.md](SPEC.md), decisions: [docs/adr/](docs/adr/), manual checks and deploy: [docs/M1-manual-checks.md](docs/M1-manual-checks.md).
+**Live at [pruh.kryhut.dev](https://pruh.kryhut.dev).** A static web app that blacks out personal data in Czech and English documents entirely in the browser (text, PDF incl. scans, DOCX, batches as a zip). Nothing is uploaded; after the first load it works offline. Spec: [SPEC.md](SPEC.md), decisions: [docs/adr/](docs/adr/), manual checks and deploy: [docs/M1-manual-checks.md](docs/M1-manual-checks.md).
 
 ```sh
 npm ci
 npm run build && npm run preview   # http://localhost:4173
 npm test && npm run e2e && npm run lint
-npm run deploy                     # staging pruh-engine.kryhut.dev only, needs CLOUDFLARE_API_TOKEN
+npm run deploy                     # pruh.kryhut.dev (+ pruh-engine.kryhut.dev), needs CLOUDFLARE_API_TOKEN
 ```
 
 ### Limits

@@ -48,7 +48,7 @@ export const cs = {
   'review.legendOff': 'Zůstane',
   'review.off': 'Zůstane',
   'review.groups': 'Co se zakryje',
-  'review.selHint': 'Označte v náhledu přehlédnutý text a použijte „Začernit výběr“.',
+  'review.selHint': 'Klepnutím na pruh údaj odkryjete, dalším klepnutím ho zase zakryjete. Přehlédnutý text označte a použijte „Začernit výběr“.',
   'review.badge': 'Rozpoznáno: {lang}',
   'items.confirmed': 'Zkontrolováno',
   'items.add': 'Přidat soubory',

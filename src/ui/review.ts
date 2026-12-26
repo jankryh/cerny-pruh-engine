@@ -52,6 +52,17 @@ export function renderReview(host: HTMLElement, it: Item, hooks: ReviewHooks): v
     m?.focus();
   };
 
+  // A click on a bar uncovers its value, a click on a kept value covers it again; the whole value toggles, as its row in the list does.
+  const toggleMark = (s: { start: number; kind: string; ids: string[] }): void => {
+    if (document.getSelection()?.isCollapsed === false) return; // dragging over a bar selects text, it does not toggle
+    const texts = new Set(it.findings.filter((f) => s.ids.includes(f.id)).map((f) => f.text));
+    const on = s.kind === 'off';
+    for (const f of it.findings) if (texts.has(f.text)) f.enabled = on;
+    paintList();
+    paint();
+    preview.querySelector<HTMLElement>(`mark[data-s="${s.start}"]`)?.focus();
+  };
+
   const paint = (): void => {
     preview.replaceChildren(...previewSegments(it.text, it.findings, join).map((s) => {
       const base = { 'data-s': s.start, 'data-e': s.end };
@@ -60,8 +71,11 @@ export function renderReview(host: HTMLElement, it: Item, hooks: ReviewHooks): v
         ...base, class: s.kind === 'off' ? 'off' : 'bar', 'data-ids': s.ids.join(' '), tabindex: 0, role: 'button',
         title: s.kind === 'off' ? t('review.off') : undefined,
         'aria-label': s.kind === 'bar' ? t('review.bar', { text: s.shown }) : s.shown,
-        onclick: () => focusRowOf(s.ids),
-        onkeydown: (e: KeyboardEvent) => { if (e.key === 'Enter') { e.preventDefault(); focusRowOf(s.ids); } },
+        onclick: () => toggleMark(s),
+        onkeydown: (e: KeyboardEvent) => {
+          if (e.key === 'Enter') { e.preventDefault(); focusRowOf(s.ids); }
+          if (e.key === ' ') { e.preventDefault(); toggleMark(s); }
+        },
       }, s.shown);
     }));
     total.textContent = t('review.total', { n: groupFindings(it.findings.filter((f) => f.enabled)).reduce((n, g) => n + g.rows.length, 0) });

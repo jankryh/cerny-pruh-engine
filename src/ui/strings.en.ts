@@ -50,7 +50,7 @@ export const en: Record<keyof typeof cs, string> = {
   'review.legendOff': 'Stays visible',
   'review.off': 'Stays',
   'review.groups': 'What will be covered',
-  'review.selHint': 'Select a missed piece of text in the preview, then use “Redact selection”.',
+  'review.selHint': 'Click a bar to uncover the value, click again to cover it. Select a missed piece of text, then use “Redact selection”.',
   'review.badge': 'Detected: {lang}',
   'items.confirmed': 'Checked',
   'items.add': 'Add files',

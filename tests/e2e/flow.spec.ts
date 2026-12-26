@@ -101,6 +101,24 @@ test.describe('part C text flow', () => {
     expect(d.buf.toString('utf8')).not.toContain('zahrada');
   });
 
+  test('a click on a bar uncovers the value (dashed, unchecked, not in the output), a second click covers it again', async ({ app: page }) => {
+    await paste(page, text('sample.txt'));
+    const bar = page.locator('#preview mark.bar', { hasText: 'Jaroslav Kubíček' }).first();
+    await bar.click();
+    await expect(page.locator('#preview mark.bar', { hasText: 'Jaroslav Kubíček' })).toHaveCount(0); // every occurrence of the value
+    await expect(page.locator('#preview mark.off', { hasText: 'Jaroslav Kubíček' }).first()).toBeVisible();
+    await expandAll(page);
+    await expect(page.locator('.rows li', { hasText: 'Jaroslav Kubíček' }).locator('input')).not.toBeChecked();
+    let d = await confirmAndDownload(page);
+    expect(d.buf.toString('utf8')).toContain('Jaroslav Kubíček');
+    await page.locator('#confirm').uncheck();
+    await page.locator('#preview mark.off', { hasText: 'Jaroslav Kubíček' }).first().click();
+    await expect(page.locator('#preview mark.off', { hasText: 'Jaroslav Kubíček' })).toHaveCount(0);
+    await expect(page.locator('.rows li', { hasText: 'Jaroslav Kubíček' }).locator('input')).toBeChecked();
+    d = await confirmAndDownload(page);
+    expect(d.buf.toString('utf8')).not.toContain('Jaroslav Kubíček');
+  });
+
   test('M1-AC-31 English text is auto-detected as EN; switching to cs re-runs detection and keeps manual findings', async ({ app: page }) => {
     await paste(page, text('sample-en.txt'));
     await expect(page.locator('#lang-badge')).toContainText('Angličtina');

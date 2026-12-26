@@ -1,0 +1,31 @@
+{
+  "source": "tests/fixtures/sample.txt",
+  "note": "Fictional data only. Checksums are valid (rodné číslo mod 11, IČO, bank account mod 11) but no real person or company is meant. An item counts as found only if every occurrence of its value in the text is fully covered by redaction spans.",
+  "items": [
+    { "id": 1,  "type": "name",          "value": "Jaroslav Kubíček" },
+    { "id": 2,  "type": "date_of_birth", "value": "14. 3. 1978" },
+    { "id": 3,  "type": "birth_number",  "value": "780314/5273" },
+    { "id": 4,  "type": "address",       "value": "Lipová 1287/14, 602 00 Brno" },
+    { "id": 5,  "type": "phone",         "value": "+420 604 218 937" },
+    { "id": 6,  "type": "email",         "value": "jaroslav.kubicek@example.com" },
+    { "id": 7,  "type": "bank_account",  "value": "19-7031582607/0100" },
+    { "id": 8,  "type": "name",          "value": "Markéta Holubová" },
+    { "id": 9,  "type": "date_of_birth", "value": "2. 11. 1985" },
+    { "id": 10, "type": "birth_number",  "value": "856102/4186" },
+    { "id": 11, "type": "address",       "value": "Na Výsluní 452, 664 34 Kuřim" },
+    { "id": 12, "type": "phone",         "value": "731 455 902" },
+    { "id": 13, "type": "email",         "value": "marketa.holubova@example.com" },
+    { "id": 14, "type": "bank_account",  "value": "4829106702/0800" },
+    { "id": 15, "type": "ico",           "value": "27619044" },
+    { "id": 16, "type": "company_seat",  "value": "Masarykova 118/7, 602 00 Brno" },
+    { "id": 17, "type": "name",          "value": "Petrem Doležalem" },
+    { "id": 18, "type": "phone",         "value": "545 210 336" },
+    { "id": 19, "type": "parcel",        "value": "1843/2" },
+    { "id": 20, "type": "parcel",        "value": "1843/5" },
+    { "id": 21, "type": "health",        "value": "roztroušenou sklerózou" },
+    { "id": 22, "type": "relative",      "value": "Alena Kubíčková" },
+    { "id": 23, "type": "relative",      "value": "Tomášem Holubem" },
+    { "id": 24, "type": "signing_place", "value": "Kuřimi" },
+    { "id": 25, "type": "signing_date",  "value": "18. 9. 2026" }
+  ]
+}

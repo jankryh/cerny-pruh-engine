@@ -16,6 +16,8 @@ npm run deploy                     # pruh.kryhut.dev (+ pruh-engine.kryhut.dev),
 - Velmi krátký ruční výběr, který se v PDF vyskytuje i jinde, nedá žádný výstup (fail closed) a vyzve vás, abyste výběr prodloužili nebo ho přepnuli.
 - Otočené nebo nízkodpi skeny mohou přehlédnout řádky. Hlídejte upozornění o skenu a výsledek si prohlédněte.
 - Číslo s neplatným kontrolním součtem může model přesto začernit.
+- Jména se dohledávají i v jiných pádech (Novák → Novákovi, Kubíček → Kubíčkem), ale jen u slov aspoň o 4 písmenech kmene. Krátká jména (Eva, Malá) a nepravidelné tvary zkontrolujte v náhledu.
+- Skeny a PDF potřebují OCR a pdf.js, které se stáhnou až při prvním použití (asi 33 MB). Offline je skenování dostupné, až když jste aspoň jednou otevřeli sken online.
 
 ### Licence
 MIT, viz [LICENSE](LICENSE). Použité knihovny a fonty: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
@@ -35,6 +37,8 @@ npm run deploy                     # pruh.kryhut.dev (+ pruh-engine.kryhut.dev),
 - A very short manual selection that also appears elsewhere in a PDF gives no output (fail closed) and asks you to extend or toggle it.
 - Rotated or low-dpi scans can miss lines. Watch the scan warning and inspect the result.
 - A number with an invalid checksum may still be redacted by the model.
+- Names are also found in other Czech grammatical cases (Novák → Novákovi, Kubíček → Kubíčkem), but only for words with a stem of at least 4 letters. Check short names (Eva, Malá) and irregular forms in the preview.
+- Scans and PDFs need OCR and pdf.js, downloaded on first use (about 33 MB). Scanning works offline only after you have opened one scan online.
 
 ### License
 MIT, see [LICENSE](LICENSE). Bundled libraries and fonts: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

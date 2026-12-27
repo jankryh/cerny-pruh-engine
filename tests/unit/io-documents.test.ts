@@ -4,7 +4,7 @@ import { PdfVerifyError } from '@doccloak/core/pdf';
 import { detect } from '../../src/detect/pipeline';
 import type { Finding, Lang } from '../../src/detect/types';
 import { readDocument, writeDocument } from '../../src/io/document';
-import { runBatch } from '../../src/io/batch';
+import { outputName, zipName, zipResults } from '../../src/io/batch';
 import { toDocError } from '../../src/io/errors';
 import { detectFull, loadRedactor, readItems, score } from '../helpers/fixtures';
 import { docxXmlText, fixtureFile, leaks, nodeIo, pdfjsText, pdfLayerText, reOcr } from '../helpers/io';
@@ -182,18 +182,23 @@ describe('M1-AC-18 fail closed', () => {
 });
 
 describe('M1-AC-21 batch', () => {
-  it('M1-AC-21 3 inputs -> zip with exactly 3 named entries; a failing 4th is reported and left out; duplicate gets -2', async () => {
+  it('M1-AC-21 3 documents -> zip with exactly 3 named, clean entries; a failing 4th is left out; duplicate gets -2', async () => {
     await loadRedactor();
     const bad = new File(['%PDF-1.4 not really'], 'broken.pdf');
-    const dup = fixtureFile('sample.pdf');
-    const files = [fixtureFile('sample.pdf'), fixtureFile('sample.docx'), fixtureFile('sample-en.pdf'), bad, dup];
-    const r = await runBatch(files, 'cs', det, io);
-    expect(r.items.map((i) => i.status)).toEqual(['done', 'done', 'done', 'error', 'done']);
-    expect(r.items[3]).toMatchObject({ file: 'broken.pdf', errorKey: expect.stringMatching(/^err\./) });
-    const z = await JSZip.loadAsync(await r.zip!.arrayBuffer());
+    const files = [fixtureFile('sample.pdf'), fixtureFile('sample.docx'), fixtureFile('sample-en.pdf'), bad, fixtureFile('sample.pdf')];
+    const taken = new Set<string>();
+    const ok: { name: string; blob: Blob }[] = [];
+    const failed: string[] = [];
+    for (const f of files) {
+      try {
+        const doc = await readDocument(f, io);
+        ok.push({ name: outputName(f.name, 'cs', taken), blob: (await writeDocument(doc, await det(doc.text, doc.lang), io)).blob });
+      } catch { failed.push(f.name); }
+    }
+    expect(failed).toEqual(['broken.pdf']);
+    const z = await JSZip.loadAsync(await (await zipResults(ok)).arrayBuffer());
     expect(Object.keys(z.files)).toEqual(['sample_zacerneno.pdf', 'sample_zacerneno.docx', 'sample-en_zacerneno.pdf', 'sample_zacerneno-2.pdf']);
-    expect(r.zipName).toBe('zacerneno.zip');
-    // every entry is clean
+    expect(zipName('cs')).toBe('zacerneno.zip');
     const items = readItems('sample.expected.json');
     expect(leaks(items, await docxXmlText(new Blob([(await z.file('sample_zacerneno.docx')!.async('uint8array')) as BlobPart])))).toEqual([]);
     expect(leaks(items, await pdfLayerText(new Blob([(await z.file('sample_zacerneno.pdf')!.async('uint8array')) as BlobPart])))).toEqual([]);

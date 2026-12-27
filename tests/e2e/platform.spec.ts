@@ -69,16 +69,22 @@ test.describe('part C platform', () => {
     await watch(context, page, net);
     await page.goto('/');
     await modelReady(page);
-    // wait until the SW has precached everything (incl. the lazy OCR data)
+    // wait until the SW has precached the shell + model
     await expect.poll(() => page.evaluate(async () => {
       const pre = (await (await fetch('/precache.json', { cache: 'no-store' })).json()) as { version: string; files: string[] };
       const c = await caches.open('pruh-' + pre.version);
       return (await c.keys()).length >= pre.files.length && !!navigator.serviceWorker.controller;
     }), { timeout: 240_000, intervals: [1000] }).toBe(true);
+    const pre = await page.evaluate(async () => ((await (await fetch('/precache.json')).json()) as { files: string[] }).files);
+    expect(pre.some((u) => u.endsWith('model_q4e.onnx')), 'precache.json lists the model').toBe(true);
+    expect(pre.filter((u) => /^\/(?:tesseract|pdfjs)\//.test(u)), 'OCR and pdf.js are lazy (Q5), not precached').toEqual([]);
+    // Q5: OCR and pdf.js are cached on first use, so one scan online makes scans work offline
+    await page.locator('#file-input').setInputFiles([fx('sample-scan.pdf')]);
+    await expect(page.locator('#preview mark').first()).toBeAttached({ timeout: 240_000 });
+    await page.locator('#other').click();
     await context.setOffline(true);
     await page.reload();
     await modelReady(page);
-    expect(await page.evaluate(async () => ((await (await fetch('/precache.json')).json()) as { files: string[] }).files.some((u) => u.endsWith('model_q4e.onnx'))), 'precache.json lists the model').toBe(true);
     await page.locator('#paste-toggle').click();
     await page.locator('#paste').fill(readFileSync(fx('sample.txt'), 'utf8'));
     await page.locator('#paste-go').click();
@@ -104,7 +110,8 @@ test.describe('part C platform', () => {
     }));
     expect(st.ls.filter((k) => k !== 'lang')).toEqual([]); // the language key is written only once the user switches
     expect(st.idb).toEqual([]);
-    expect(st.cache.length).toBeGreaterThan(50);
+    expect(st.cache.length).toBeGreaterThan(30); // shell + model precached, OCR/pdf.js entries added on first use (Q5)
+    expect(st.cache.some((u) => u.includes('/tesseract/')), 'OCR data was runtime-cached by the online scan').toBe(true);
     expect(st.cache.filter((u) => !u.startsWith(origin + '/')), 'cache entries outside the origin / blob:').toEqual([]);
   });
 

@@ -5,7 +5,8 @@
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
+    // hash routing only (#navod) and old paths go through _redirects, so a missing file is a real 404, not index.html
+    "not_found_handling": "none"
   },
   "routes": [{ "pattern": "pruh.kryhut.dev", "custom_domain": true }, { "pattern": "pruh-engine.kryhut.dev", "custom_domain": true }],
   "workers_dev": false,

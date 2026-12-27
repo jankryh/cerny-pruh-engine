@@ -25,6 +25,12 @@ describe('takeover of the pruh.kryhut.dev origin', () => {
     expect(s).toMatch(/caches\.delete\(k\)[\s\S]*clients\.claim\(\)/);
     expect(s).not.toMatch(/k\.startsWith\(PREFIX\) && k !== keep/);
   });
+  it('sw.js never stores an HTML response in the runtime cache (stale asset after a deploy)', () => {
+    expect(read('src/sw.ts')).toMatch(/res\.ok && !\(res\.headers\.get\('content-type'\) \?\? ''\)\.includes\('text\/html'\)\) \(await caches\.open\(PREFIX \+ 'runtime'\)\)\.put/);
+  });
+  it('a missing file is a 404, not the SPA index (hash routing only)', () => {
+    expect(read('wrangler.jsonc')).toMatch(/"not_found_handling": "none"/);
+  });
   it('footer version comes from package.json (__VERSION__), not a literal', () => {
     expect(read('vite.config.ts')).toContain('__VERSION__: JSON.stringify(version)');
     expect(read('src/ui/strings.cs.ts')).toContain("'engine {v}'");

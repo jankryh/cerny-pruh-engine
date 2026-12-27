@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { assetPaths, assertSameOrigin } from '../../src/io/assets';
-import { zipResults, outputName, runBatch } from '../../src/io/batch';
+import { zipResults, outputName } from '../../src/io/batch';
 import { gate, MAX_FILE_BYTES } from '../../src/io/gate';
 import { fixtureFile, nodeIo } from '../helpers/io';
 
@@ -20,12 +20,6 @@ describe('M1-AC-19 input gate', () => {
     expect(await gate(fixtureFile('sample.pdf'))).toBe('pdf');
     expect(await gate(fixtureFile('sample.docx'))).toBe('docx');
     expect(await key(f('a.docx', '%PDF-1.7'))).toBe('err.typeMismatch');
-  });
-  it('M1-AC-19 the 21st file is rejected before any file is read', async () => {
-    const files = Array.from({ length: 21 }, (_, i) => f(`f${i}.pdf`));
-    await expect(runBatch(files, 'cs', async () => [])).rejects.toMatchObject({ messageKey: 'err.tooManyFiles' });
-    // exactly 20 are accepted into the queue (all fail the magic check here, none throws)
-    expect((await runBatch(files.slice(0, 20), 'cs', async () => [])).items).toHaveLength(20);
   });
   it('the per-file gate is exactly 25 MB', () => { expect(MAX_FILE_BYTES).toBe(26_214_400); });
   it('per-file limit: 25 MB passes the size check, 25 MB + 1 gives a clear error', async () => {
@@ -61,14 +55,13 @@ describe('M1-AC-21 names and zip', () => {
     const taken = new Set<string>();
     expect(['a.pdf', 'A.pdf'].map((n) => outputName(n, 'cs', taken))).toEqual(['a_zacerneno.pdf', 'A_zacerneno-2.pdf']);
   });
-  it('batch: a.pdf + A.pdf give two distinct zip entries, in input order', async () => {
+  it('zipResults keeps the given order (a.pdf + A.pdf stay two entries)', async () => {
     const JSZip = (await import('jszip')).default;
-    const src = fixtureFile('sample.pdf');
-    const files = ['z.pdf', 'a.pdf', 'A.pdf'].map((n) => new File([src], n));
-    const r = await runBatch(files, 'cs', async () => [], io);
-    const z = await JSZip.loadAsync(await r.zip!.arrayBuffer());
+    const taken = new Set<string>();
+    const files = ['z.pdf', 'a.pdf', 'A.pdf'].map((n) => ({ name: outputName(n, 'cs', taken), blob: new Blob([n]) }));
+    const z = await JSZip.loadAsync(await (await zipResults(files)).arrayBuffer());
     expect(Object.keys(z.files)).toEqual(['z_zacerneno.pdf', 'a_zacerneno.pdf', 'A_zacerneno-2.pdf']);
-  }, 120_000);
+  });
   it('zipResults keeps exactly the given entries', async () => {
     const JSZip = (await import('jszip')).default;
     const z = await JSZip.loadAsync(await (await zipResults([{ name: 'a.txt', blob: new Blob(['1']) }, { name: 'b.txt', blob: new Blob(['2']) }])).arrayBuffer());

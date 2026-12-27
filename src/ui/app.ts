@@ -32,11 +32,12 @@ export function startApp(root: HTMLElement): void {
   let note: { text: string; kind: 'ok' | 'err' } | null = null;
   let busy = '';
 
+  const ocrWorkers = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1));
   const ocr = createOcr({
-    langs: ocrLangs(), concurrency: Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1)),
+    langs: ocrLangs(), concurrency: ocrWorkers,
     assets: { workerPath: paths.ocr.workerPath, corePath: paths.ocr.corePath, langPath: paths.ocr.langPath },
   });
-  const io = (onOcr?: (d: number, n: number) => void): IoOptions => ({ assets: paths.pdf, recognizeText: ocr.recognizeText, ocrConcurrency: 1, onOcrProgress: onOcr });
+  const io = (onOcr?: (d: number, n: number) => void): IoOptions => ({ assets: paths.pdf, recognizeText: ocr.recognizeText, ocrConcurrency: ocrWorkers, onOcrProgress: onOcr });
 
   const detector = createDetectClient((loaded, total) => { model.pct = total ? Math.round((loaded / total) * 100) : 0; renderStatus(); });
   detector.ready.then(() => { model = { pct: 100, ready: true, error: '' }; renderStatus(); }, (e: Error) => { model.error = e.message; renderStatus(); });

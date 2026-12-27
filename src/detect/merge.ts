@@ -42,6 +42,22 @@ export function unionSpans(text: string, spans: Span[]): Finding[] {
 
 const isWordChar = (c: string | undefined): boolean => c !== undefined && /[\p{L}\p{M}\p{N}]/u.test(c);
 
+// Czech declension: "Petr Novák" must also cover "Novákovi", "Petra", "Kubíček" → "Kubíčkem", "Nováková" → "Novákové".
+const ENDINGS = ['ovou', 'ové', 'ovi', 'ech', 'ích', 'ům', 'ou', 'em', 'ým', 'á', 'é', 'a', 'e', 'ě', 'u', 'y', 'i', 'o'];
+const NAME_FORM = `(?:${['', ...ENDINGS].join('|')})`;
+const esc = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** Regex sources for the declined forms of one capitalised name word (stem >= 4 letters, else none: "Eva", "Malá" stay exact). */
+export function nameForms(word: string): string | null {
+  if (!/^\p{Lu}\p{Ll}+$/u.test(word)) return null;
+  const end = ENDINGS.find((e) => word.endsWith(e));
+  const stem = end ? word.slice(0, -end.length) : word;
+  if (stem.length < 4) return null; // "Malá", "Eva", "Petra": too short to decline without hitting ordinary words
+  const stems = [stem];
+  if (/[^aeiouyáéíóúůýě][e][kc]$/.test(stem)) stems.push(stem.slice(0, -2) + stem.slice(-1)); // Kubíček → Kubíčk-em, Němec → Němc-e
+  return `(?:${stems.map(esc).join('|')})${NAME_FORM}`;
+}
+
 /**
  * Re-union the enabled findings and add every other exact whole-word occurrence of each enabled value (>= 4 chars).
  * Disabled findings are kept as they are and are not propagated.
@@ -52,6 +68,13 @@ export function propagate(text: string, findings: Finding[]): Finding[] {
   for (const v of new Set(on.map((f) => f.text).filter((v) => v.length >= 4))) {
     for (let i = text.indexOf(v); i !== -1; i = text.indexOf(v, i + 1)) {
       if (!isWordChar(text[i - 1]) && !isWordChar(text[i + v.length]) && !on.some((f) => f.start === i && f.end === i + v.length)) spans.push({ start: i, end: i + v.length, label: 'PROPAGATED', source: 'propagated' });
+    }
+  }
+  // names in other grammatical cases: each word of a PERSON finding, in all its declined forms
+  const forms = new Set(on.filter((f) => f.labels.includes('PERSON')).flatMap((f) => f.text.split(/\s+/)).map(nameForms).filter((x): x is string => !!x));
+  if (forms.size) {
+    for (const m of text.matchAll(new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])(?:${[...forms].join('|')})(?![\\p{L}\\p{M}\\p{N}])`, 'gu'))) {
+      spans.push({ start: m.index, end: m.index + m[0].length, label: 'PROPAGATED', source: 'propagated' });
     }
   }
   const merged = unionSpans(text, spans).map((f) => ({ ...f, labels: f.labels.length > 1 ? f.labels.filter((l) => l !== 'PROPAGATED') : f.labels }));

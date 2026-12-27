@@ -106,3 +106,18 @@ describe('pre-switch detection holes', () => {
     expect(detectCs('vyklidit dům až do 31. 12. 2026.')).toEqual([]);
   });
 });
+
+describe('audit 2026-12-26: signing line variants and prices', () => {
+  it('signing line with a comma and/or a written-out month', () => {
+    const a = 'V Praze, dne 2. 6. 2025';
+    expect(found(a, detectCs(a))).toEqual(['Praze', '2. 6. 2025']);
+    const b = 'Ve Lhotce dne 2. června 2025';
+    expect(found(b, detectCs(b))).toEqual(['Lhotce', '2. června 2025']);
+    const c = 'nar. 14. března 1978';
+    expect(found(c, detectCs(c))).toEqual(['14. března 1978']);
+  });
+  it('a price is neither a phone nor a postcode', () => {
+    for (const t of ['Kupní cena 250 000 000 Kč.', 'záloha 100 00 Kč', 'cena 604 218 937 CZK', 'částka 110 00,- splatná']) expect(found(t, detectCs(t)), t).toEqual([]);
+    expect(found('tel. 604 218 937, PSČ 110 00', detectCs('tel. 604 218 937, PSČ 110 00'))).toEqual(['604 218 937', '110 00']);
+  });
+});

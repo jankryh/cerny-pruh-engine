@@ -5,7 +5,8 @@ const run = (t: string, end: number) => propagate(t, unionSpans(t, [{ start: 0, 
 
 describe('M1-AC-05 propagation is whole-word only', () => {
   it('M1-AC-05 does not hit substrings of other words, does hit punctuation-delimited repeats', () => {
-    expect(run('Petr Novák bydlí v Petrohradské ulici, Petra zná.', 4)).toEqual(['Petr']);
+    // "Petra" is the genitive of the name and is covered since the declension audit; a longer word (Petrohradské) is not
+    expect(run('Petr Novák bydlí v Petrohradské ulici, Petra zná.', 4)).toEqual(['Petr', 'Petra']);
     expect(run('Brno a Brnoměsto', 4)).toEqual(['Brno']);
     expect(run('Brno a (Brno), Brno.', 4)).toEqual(['Brno', 'Brno', 'Brno']);
     expect(run('Brno a 1Brno', 4)).toEqual(['Brno']);

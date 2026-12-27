@@ -119,7 +119,7 @@ Tags: **[unit]** vitest (Node, may load the real model from `public/model/`), **
 - **M1-AC-18** [unit] Fail closed: an encrypted PDF, a PDF > 50 MB (synthetic), a DOCX with an embedded object, and a forced `PdfVerifyError` each end in status `error` with a localized message key, and no blob is produced.
 - **M1-AC-19** [unit] Input gate: `.doc`, `.xlsx`, `.png`, a `.pdf`-named ZIP and a 21st file are rejected with distinct message keys before any parsing.
 - **M1-AC-20** [unit] `replacements.ts`: toggled-off findings produce no replacement; manual findings are included; overlapping inputs produce non-overlapping sorted replacements. Ranges separated only by whitespace (newlines included) merge, and a merged range stays one replacement across `\n` (ADR 0004: no 1–2-char verify needle like `1.`).
-- **M1-AC-21** [unit] Batch: 3 inputs (`sample.pdf`, `sample.docx`, `sample-en.pdf`) produce a zip with exactly 3 entries with the documented names (`sample_zacerneno.pdf`, `sample_zacerneno.docx`, `sample-en_zacerneno.pdf`); a failing 4th file is reported and left out of the zip; duplicate names get `-2`.
+- **M1-AC-21** [unit] Batch (read → detect → write per file, then `outputName` + `zipResults`, as the app does): 3 inputs (`sample.pdf`, `sample.docx`, `sample-en.pdf`) produce a zip with exactly 3 entries with the documented names (`sample_zacerneno.pdf`, `sample_zacerneno.docx`, `sample-en_zacerneno.pdf`); a failing 4th file is reported and left out of the zip; duplicate names get `-2`.
 
 **Part C: UI, review, offline/CSP, deploy**
 - **M1-AC-22** [e2e] Paste `sample.txt` → the findings list shows ≥ 24 items → **Kopírovat** puts redacted text on the clipboard and **Stáhnout** downloads a `.txt`; neither contains any expected string.

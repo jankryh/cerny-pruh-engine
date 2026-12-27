@@ -5,14 +5,15 @@ import { defineConfig, type Plugin } from 'vite';
 
 const walk = (d: string): string[] => readdirSync(d).flatMap((n) => (statSync(join(d, n)).isDirectory() ? walk(join(d, n)) : [join(d, n)]));
 
-/** After the build: dist/precache.json = every file the offline app needs (the SW reads it on install, incl. the lazy OCR data). */
+/** After the build: dist/precache.json = the shell and the model (the SW reads it on install). OCR and pdf.js data are cached on first use (Q5), so a first visit does not download ~33 MB nobody may need. */
+const LAZY = /^\/(?:tesseract|pdfjs)\//;
 const precache = (): Plugin => ({
   name: 'precache-manifest',
   apply: 'build',
   closeBundle() {
     const dist = 'dist';
     const files = walk(dist).map((f) => '/' + relative(dist, f).split('\\').join('/'))
-      .filter((f) => !['/sw.js', '/_headers', '/_redirects', '/precache.json'].includes(f)).sort();
+      .filter((f) => !['/sw.js', '/_headers', '/_redirects', '/precache.json'].includes(f) && !LAZY.test(f)).sort();
     const h = createHash('sha256');
     for (const f of files) h.update(f).update(readFileSync(join(dist, f)));
     writeFileSync(join(dist, 'precache.json'), JSON.stringify({ version: h.digest('hex').slice(0, 12), files: ['/', ...files] }));

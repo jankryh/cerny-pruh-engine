@@ -35,8 +35,8 @@ sw.addEventListener('fetch', (e) => {
     if (hit) return hit;
     if (e.request.mode === 'navigate') return (await caches.match('/index.html', { ignoreVary: true })) ?? fetch(e.request);
     const res = await fetch(e.request);
-    // same-origin static assets only, cached on first use
-    if (res.ok) (await caches.open(PREFIX + 'runtime')).put(e.request, res.clone());
+    // same-origin static assets only, cached on first use; never an HTML fallback stored under an asset URL (a stale hashed file after a deploy)
+    if (res.ok && !(res.headers.get('content-type') ?? '').includes('text/html')) (await caches.open(PREFIX + 'runtime')).put(e.request, res.clone());
     return res;
   })());
 });

@@ -52,3 +52,24 @@ describe('findings never include edge whitespace', () => {
     expect(f[0]!.end).toBe(11);
   });
 });
+
+describe('audit 2026-12-26: declined names are propagated', () => {
+  const run = (text: string, name: string) => {
+    const i = text.indexOf(name);
+    return propagate(text, unionSpans(text, [sp(i, i + name.length, 'PERSON', 'model')])).map((f) => f.text);
+  };
+  it('surname and first name in other cases are covered', () => {
+    expect(run('Smlouvu podepsal Petr Novák. Kupní cenu zaplatí panu Novákovi, Petrovi ne.', 'Petr Novák')).toEqual(['Petr Novák', 'Novákovi', 'Petrovi']);
+    expect(run('Jaroslav Kubíček prodává. S panem Kubíčkem souhlasí i Kubíčkova sestra.', 'Jaroslav Kubíček')).toEqual(['Jaroslav Kubíček', 'Kubíčkem']);
+    expect(run('Markéta Holubová kupuje. Paní Holubové se předají klíče.', 'Markéta Holubová')).toEqual(['Markéta Holubová', 'Holubové']);
+  });
+  it('short names and unrelated words stay untouched', () => {
+    expect(run('Eva Malá kupuje. Malá zahrada, Evropa.', 'Eva Malá')).toEqual(['Eva Malá']);
+    expect(run('Petr Novák. Nová smlouva, Novákovice.', 'Petr Novák')).toEqual(['Petr Novák']);
+  });
+  it('only PERSON findings are declined (an address is not)', () => {
+    const text = 'bytem Lipová 12. Lipové listí.';
+    const i = text.indexOf('Lipová 12');
+    expect(propagate(text, unionSpans(text, [sp(i, i + 9, 'ADDRESS')])).map((f) => f.text)).toEqual(['Lipová 12']);
+  });
+});

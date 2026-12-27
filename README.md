@@ -1,5 +1,9 @@
 # Černý pruh engine
 
+![Úvodní stránka / Home](docs/design/readme-home.png)
+
+![Kontrola nálezů / Review screen](docs/design/readme-review.png)
+
 ## 🇨🇿 Česky
 **Aplikace běží na [pruh.kryhut.dev](https://pruh.kryhut.dev).** Statická webová aplikace, která přímo v prohlížeči začerní osobní údaje v českých a anglických dokumentech (text, PDF včetně skenů, DOCX, dávky do zipu). Nic se nenahrává na server, po prvním načtení funguje i offline. Specifikace: [SPEC.md](SPEC.md), rozhodnutí: [docs/adr/](docs/adr/), ruční kontroly a nasazení: [docs/M1-manual-checks.md](docs/M1-manual-checks.md).
 

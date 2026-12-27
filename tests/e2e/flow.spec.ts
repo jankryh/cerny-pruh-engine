@@ -101,6 +101,14 @@ test.describe('part C text flow', () => {
     expect(d.buf.toString('utf8')).not.toContain('zahrada');
   });
 
+  test('the logo top left goes back to the home page from a document in review', async ({ app: page }) => {
+    await paste(page, text('sample.txt'));
+    await expect(page.locator('#preview mark').first()).toBeAttached();
+    await page.locator('header .znacka').click();
+    await expect(page.locator('h1')).toContainText('Co do AI nepatří');
+    await expect(page.locator('#preview')).toHaveCount(0);
+  });
+
   test('a click on a bar uncovers the value (dashed, unchecked, not in the output), a second click covers it again', async ({ app: page }) => {
     await paste(page, text('sample.txt'));
     const bar = page.locator('#preview mark.bar', { hasText: 'Jaroslav Kubíček' }).first();

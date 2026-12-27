@@ -18,3 +18,5 @@ Tokens, component CSS and the Inter / IBM Plex Mono fonts come from the maintain
 - Panel is pinned below the header and fills the viewport (scrollable list, always-visible footer). A list longer than the panel scrolls inside it; a shadow above the footer is the scroll cue and the end of the list has 48 px bottom padding.
 - At 390 px the panel stays below the preview; a sticky `.dolu` bar ("Nálezy a stažení") jumps to it.
 - `playwright.config.ts` no longer reuses a running server outside CI: kill any old `:4173` preview before `npm run e2e`.
+
+`readme-home.png` and `readme-review.png` (1440 px wide, top of the page) are the screenshots shown in the root README.

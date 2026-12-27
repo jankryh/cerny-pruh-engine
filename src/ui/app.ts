@@ -61,7 +61,7 @@ export function startApp(root: HTMLElement): void {
   function headerEl(): HTMLElement {
     const lang = (l: Lang): HTMLElement => h('button', { type: 'button', id: `lang-${l}`, lang: l, 'aria-pressed': String(getLang() === l), 'aria-label': `${t('lang.ui')}: ${t(`lang.${l}` as StringKey)}`, onclick: () => { setLang(l); rebuild(); } }, l);
     return h('header', { class: 'web' }, h('div', { class: 'sirka' },
-      h('a', { class: 'znacka', href: '#', onclick: (e: Event) => { e.preventDefault(); go('app'); rebuild(); } }, h('img', { class: 'znak', src: '/ikona.svg', alt: '' }), 'pruh.kryhut.dev', h('small', {}, t('brand.sub'))),
+      h('a', { class: 'znacka', href: '#', onclick: (e: Event) => { e.preventDefault(); items.length = 0; open = null; note = null; go('app'); rebuild(); } }, h('img', { class: 'znak', src: '/ikona.svg', alt: '' }), 'pruh.kryhut.dev', h('small', {}, t('brand.sub'))),
       h('nav', { 'aria-label': t('nav.aria') }, tab('app', 'nav.redact'), tab('guide', 'nav.guide'), h('div', { class: 'jazyk', role: 'group', 'aria-label': t('lang.ui') }, lang('cs'), lang('en')))));
   }
 

@@ -51,6 +51,7 @@ export function createPageView(it: Item, pv: PdfPreview, hooks: PageHooks): { el
     return b;
   };
 
+  // shortcut: on text-layer PDFs these bars are glyph boxes, the output paints narrower █ runs; upgrade by sizing the bars from the output's run widths.
   const repaint = (): void => {
     if (!shown.size) return;
     const g = geometry();
@@ -65,7 +66,12 @@ export function createPageView(it: Item, pv: PdfPreview, hooks: PageHooks): { el
           onclick: () => hooks.toggle(seg),
           onkeydown: (e: KeyboardEvent) => {
             if (e.key === 'Enter') { e.preventDefault(); hooks.jump(seg.ids); }
-            if (e.key === ' ') { e.preventDefault(); hooks.toggle(seg); }
+            if (e.key === ' ') { // repaint replaces the boxes: put focus back on the same one
+              e.preventDefault();
+              const at = [...s.layer.children].indexOf(e.currentTarget as Element);
+              hooks.toggle(seg);
+              (s.layer.children[at] as HTMLElement | undefined)?.focus();
+            }
           },
         })));
       }

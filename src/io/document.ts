@@ -1,10 +1,11 @@
 import { readDocx, writeAnonymizedDocxWithReport, type DocxExtraction } from '@doccloak/core/dom';
-import { applyPdfEdits, mapKeptRange, readPdf, writeAnonymizedPdfWithReport, type PdfRegion, type PdfAssetPaths, type PdfExtraction, type PdfWriteOptionsInternal, type CanvasFactory, type RecognizeRegion } from '@doccloak/core/pdf';
+import { applyPdfEdits, readPdf, writeAnonymizedPdfWithReport, type PdfRegion, type PdfAssetPaths, type PdfExtraction, type PdfWriteOptionsInternal, type CanvasFactory, type RecognizeRegion } from '@doccloak/core/pdf';
 import type { Finding, Lang } from '../detect/types';
 import { detectLang } from '../detect/lang';
 import { DocError, toDocError } from './errors';
 import { gate, type Kind } from './gate';
 import { normalizeNfc, type Normalized } from './nfc';
+import { blocks } from './text';
 import { toReplacements } from './replacements';
 import { planAreas } from './pdf-areas';
 
@@ -59,7 +60,11 @@ export async function writeDocument(doc: Doc, findings: Finding[], o: IoOptions 
     const { keep, regions } = planAreas(ex, doc.raw, reps, manual);
     if (regions.length) {
       const edited = applyPdfEdits(ex, { regions });
-      reps = keep.flatMap((r) => { const m = mapKeptRange(edited.kept, r.start, r.end); return m ? [{ ...r, ...m }] : []; });
+      // A value cut by an area keeps a bar over each surviving piece (dropping it would print the rest in clear).
+      reps = keep.flatMap((r) => edited.kept.flatMap((k) => {
+        const s = Math.max(k.from, r.start), e = Math.min(k.from + k.length, r.end);
+        return e > s ? [{ start: k.to + s - k.from, end: k.to + e - k.from, replacement: blocks(doc.raw.slice(s, e).replace(/\s+/g, ' ')) }] : [];
+      }));
       ex = edited.extraction;
     }
     const opts: PdfWriteOptionsInternal = { assets: o.assets, canvasFactory: o.canvasFactory };

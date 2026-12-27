@@ -53,3 +53,17 @@ describe('M2-AC-01 scan pages: solid black bars in the picture (slow)', () => {
     expect((await blackShare(again.blob, [drawn]))[0]).toBeLessThan(0.05);
   }, 240_000);
 });
+
+describe('M2-AC-02 a hand-drawn area over part of a finding keeps the rest redacted', () => {
+  it('half a name drawn over on a text-layer PDF: the surname is not in the layer', async () => {
+    const doc = await readDocument(fixtureFile('sample.pdf'), io);
+    const findings = await detectFull(doc.text, doc.lang);
+    const at = doc.raw.indexOf('Jaroslav Kubíček');
+    const manual = rangeBoxes(doc.extraction as PdfExtraction, { start: at, end: at + 8 }).regions;
+    const out = await writeDocument(doc, findings, io, manual);
+    const layer = await pdfLayerText(out.blob);
+    expect(layer).not.toContain('Kubíček');
+    expect(layer).not.toContain('Jaroslav');
+    expect(leaks(readItems('sample.expected.json'), layer)).toEqual([]);
+  }, 120_000);
+});

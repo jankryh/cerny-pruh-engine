@@ -103,3 +103,17 @@ export function selectionOffsets(root: HTMLElement, range: Range, textLength: nu
   const b = at(range.endContainer, range.endOffset);
   return a === null || b === null || b <= a ? null : [a, b];
 }
+
+/**
+ * The document library's warnings are English and name the library; show them in the UI language.
+ * Known shapes get their own text, anything else a generic "check page N" line (never the raw English string).
+ */
+export type DocWarning = { key: 'warn.scanPage' | 'warn.imageText' | 'warn.imageTextUnread' | 'warn.other'; page: number | null; n: number | null };
+export function docWarning(w: string): DocWarning {
+  const page = Number(/^page (\d+):/.exec(w)?.[1]) || null;
+  let m: RegExpExecArray | null;
+  if ((m = /no text layer; .* own OCR \((\d+) words\)/.exec(w))) return { key: 'warn.scanPage', page, n: Number(m[1]) };
+  if ((m = /shows text its (?:OCR|text) layer does not have \((\d+) lines.*own OCR/.exec(w))) return { key: 'warn.imageText', page, n: Number(m[1]) };
+  if ((m = /shows text its (?:OCR|text) layer does not have \((\d+) lines.*cannot be found or redacted/.exec(w))) return { key: 'warn.imageTextUnread', page, n: Number(m[1]) };
+  return { key: 'warn.other', page, n: null };
+}

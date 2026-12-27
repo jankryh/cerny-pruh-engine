@@ -13,7 +13,9 @@ const chevron = (): SVGSVGElement => {
 };
 import { openPdfPreview } from '@doccloak/core/pdf';
 import { createPageView } from './pages';
-import { groupFindings, previewSegments, selectionOffsets } from './view-model';
+import { docWarning, groupFindings, previewSegments, selectionOffsets } from './view-model';
+
+const docWarnings = (ws: string[]): string[] => ws.map(docWarning).map((d) => t(d.key, { page: d.page ?? '?', n: d.n ?? '' }));
 
 export interface ReviewHooks {
   redetect(lang: 'cs' | 'en'): void;
@@ -232,7 +234,7 @@ export function renderReview(host: HTMLElement, it: Item, hooks: ReviewHooks): v
       h('aside', { class: 'panel', id: 'panel', 'aria-label': t('review.groups') },
         h('div', { class: 'obsah' },
           h('div', { class: 'ucel' }, h('label', { for: 'doc-lang' }, t('review.docLang')), langSel, h('p', { id: 'lang-badge' }, t('review.badge', { lang: t(`lang.${it.lang}` as StringKey) }))),
-          ...it.doc?.warnings.map((w) => h('p', { class: 'zprava pozor' }, t('review.docWarn', { msg: w }))) ?? [],
+          ...docWarnings(it.doc?.warnings ?? []).map((w) => h('p', { class: 'zprava pozor' }, w)),
           total,
           isPdf ? areaList : null,
           h('div', { class: 'skupina-nadpis' }, h('span', {}, t('review.groups')), h('small', {}, t('review.counts'))),

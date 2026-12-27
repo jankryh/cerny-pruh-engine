@@ -8,7 +8,7 @@ import { checkDist } from '../../scripts/check-dist.mjs';
 import type { Finding } from '../../src/detect/types';
 import { cs } from '../../src/ui/strings.cs';
 import { en } from '../../src/ui/strings.en';
-import { groupFindings, previewSegments } from '../../src/ui/view-model';
+import { docWarning, groupFindings, previewSegments } from '../../src/ui/view-model';
 
 const f = (id: string, start: number, end: number, text: string, enabled = true, labels = ['PERSON']): Finding => ({ id, start, end, text, labels, sources: ['rule'], enabled });
 
@@ -80,5 +80,14 @@ describe('M1-AC-35 check:dist', () => {
     expect((await mk((d) => writeFileSync(join(d, 'index.html'), '<script src="https://cdn.jsdelivr.net/x.js">'))).problems.join()).toMatch(/CDN/);
     const dist = mkdtempSync(join(tmpdir(), 'dist-'));
     expect((await checkDist({ dist, lock: { files: [{ path: 'public/model/m.bin', bytes: 3, sha256: 'x' }] } })).problems.join()).toMatch(/model\/m\.bin: missing/);
+  });
+});
+
+describe('document warnings are shown in the UI language, never as the raw library string', () => {
+  it('maps the known shapes and falls back to a generic page line', () => {
+    expect(docWarning('page 1: no text layer; DocCloak read the page with its own OCR (292 words), check it before sharing')).toEqual({ key: 'warn.scanPage', page: 1, n: 292 });
+    expect(docWarning('page 3: the picture shows text its OCR layer does not have (4 lines, for example a table); DocCloak read it with its own OCR (40 words), check it before sharing')).toEqual({ key: 'warn.imageText', page: 3, n: 4 });
+    expect(docWarning('page 2: an image on the page shows text its text layer does not have (2 lines, for example a table or a stamp); it cannot be found or redacted, check it before sharing')).toEqual({ key: 'warn.imageTextUnread', page: 2, n: 2 });
+    expect(docWarning('page 5: something new')).toEqual({ key: 'warn.other', page: 5, n: null });
   });
 });

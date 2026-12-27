@@ -1,11 +1,12 @@
 import { readDocx, writeAnonymizedDocxWithReport, type DocxExtraction } from '@doccloak/core/dom';
-import { readPdf, writeAnonymizedPdfWithReport, type PdfAssetPaths, type PdfExtraction, type PdfWriteOptionsInternal, type CanvasFactory, type RecognizeRegion } from '@doccloak/core/pdf';
+import { applyPdfEdits, mapKeptRange, readPdf, writeAnonymizedPdfWithReport, type PdfRegion, type PdfAssetPaths, type PdfExtraction, type PdfWriteOptionsInternal, type CanvasFactory, type RecognizeRegion } from '@doccloak/core/pdf';
 import type { Finding, Lang } from '../detect/types';
 import { detectLang } from '../detect/lang';
 import { DocError, toDocError } from './errors';
 import { gate, type Kind } from './gate';
 import { normalizeNfc, type Normalized } from './nfc';
 import { toReplacements } from './replacements';
+import { planAreas } from './pdf-areas';
 
 export interface Doc {
   name: string;
@@ -46,15 +47,23 @@ export async function readDocument(file: File, o: IoOptions = {}): Promise<Doc> 
   }
 }
 
-export async function writeDocument(doc: Doc, findings: Finding[], o: IoOptions = {}): Promise<{ blob: Blob; warnings: string[]; scanPages: number[] }> {
-  const reps = toReplacements(findings, doc.raw, doc.norm);
+export async function writeDocument(doc: Doc, findings: Finding[], o: IoOptions = {}, manual: PdfRegion[] = []): Promise<{ blob: Blob; warnings: string[]; scanPages: number[] }> {
+  let reps = toReplacements(findings, doc.raw, doc.norm);
   try {
     if (doc.kind === 'docx') {
       const r = await writeAnonymizedDocxWithReport(doc.extraction as DocxExtraction, reps, [], {});
       return { blob: r.blob, warnings: r.warnings, scanPages: [] };
     }
+    // A value read from a scan's OCR layer is hidden as an area: DocCloak paints it solid black on the value's ink (a marker bar) and drops the word from the text layer.
+    let ex = doc.extraction as PdfExtraction;
+    const { keep, regions } = planAreas(ex, doc.raw, reps, manual);
+    if (regions.length) {
+      const edited = applyPdfEdits(ex, { regions });
+      reps = keep.flatMap((r) => { const m = mapKeptRange(edited.kept, r.start, r.end); return m ? [{ ...r, ...m }] : []; });
+      ex = edited.extraction;
+    }
     const opts: PdfWriteOptionsInternal = { assets: o.assets, canvasFactory: o.canvasFactory };
-    const r = await writeAnonymizedPdfWithReport(doc.extraction as PdfExtraction, reps, [], opts);
+    const r = await writeAnonymizedPdfWithReport(ex, reps, [], opts);
     return { blob: r.blob, warnings: r.warnings, scanPages: r.scanPages };
   } catch (e) {
     throw toDocError(e);

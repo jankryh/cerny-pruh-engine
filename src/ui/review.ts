@@ -11,6 +11,8 @@ const chevron = (): SVGSVGElement => {
   s.append(p);
   return s;
 };
+import { openPdfPreview } from '@doccloak/core/pdf';
+import { createPageView } from './pages';
 import { groupFindings, previewSegments, selectionOffsets } from './view-model';
 
 export interface ReviewHooks {
@@ -36,6 +38,12 @@ export function renderReview(host: HTMLElement, it: Item, hooks: ReviewHooks): v
   const total = h('p', { class: 'hint', role: 'status' });
   const list = h('div', { id: 'findings' });
   let sel: [number, number] | null = null;
+  const isPdf = it.kind === 'pdf' && !!it.doc;
+  it.mode ??= isPdf ? 'pages' : 'text';
+  const hand = (it.manual ??= []);
+  const pagesHost = h('div', { class: 'papir', id: 'pages', role: 'region', 'aria-label': t('review.pagesAria') });
+  const areaList = h('ul', { class: 'oblasti', id: 'areas' });
+  const drawBtn = h('button', { type: 'button', class: 'vedlejsi', id: 'draw-area', 'aria-pressed': 'false', onclick: () => view?.draw(!view.isDrawing()) }, t('review.drawArea'));
   const redactBtn = h('button', { type: 'button', id: 'redact-sel', class: 'vedlejsi', disabled: true, onclick: () => { if (sel) hooks.add([sel]); } }, t('review.redactSel'));
 
   const focusRowOf = (ids: string[]): void => {
@@ -78,7 +86,13 @@ export function renderReview(host: HTMLElement, it: Item, hooks: ReviewHooks): v
         },
       }, s.shown);
     }));
+    view?.repaint();
     total.textContent = t('review.total', { n: groupFindings(it.findings.filter((f) => f.enabled)).reduce((n, g) => n + g.rows.length, 0) });
+  };
+
+  const paintAreas = (): void => {
+    areaList.replaceChildren(...hand.map((r, i) => h('li', {}, h('span', {}, t('review.area', { n: r.page + 1 })),
+      h('button', { type: 'button', class: 'vedlejsi maly', 'aria-label': t('review.areaRemove', { n: r.page + 1 }), onclick: () => { hand.splice(i, 1); paintAreas(); view?.repaint(); } }, t('review.remove')))));
   };
 
   const paintList = (): void => {
@@ -126,6 +140,33 @@ export function renderReview(host: HTMLElement, it: Item, hooks: ReviewHooks): v
     }) : [h('p', { class: 'hint' }, t('review.none'))]));
   };
 
+  let view: ReturnType<typeof createPageView> | undefined;
+  if (isPdf) {
+    void (async () => {
+      try {
+        it.pv ??= await openPdfPreview(it.doc!.extraction as never);
+        view = createPageView(it, it.pv, {
+          toggle: (s) => toggleMark(s),
+          jump: (ids) => focusRowOf(ids),
+          drawn: (region) => { hand.push(region); paintAreas(); view?.repaint(); },
+        });
+        view.el.addEventListener('drawmode', (e) => drawBtn.setAttribute('aria-pressed', String((e as CustomEvent<boolean>).detail)));
+        pagesHost.replaceChildren(view.el);
+      } catch { pagesHost.replaceChildren(h('p', { class: 'hint' }, t('review.pagesFail'))); }
+    })();
+  }
+  const setMode = (m: 'pages' | 'text'): void => {
+    it.mode = m;
+    pagesHost.hidden = m !== 'pages';
+    preview.hidden = m !== 'text';
+    redactBtn.hidden = m !== 'text';
+    drawBtn.hidden = m !== 'pages';
+    if (m === 'text') view?.draw(false);
+    for (const b of switcher?.querySelectorAll('button') ?? []) b.setAttribute('aria-pressed', String(b.dataset.mode === m));
+  };
+  const switcher = isPdf ? h('div', { class: 'pohled', role: 'group', 'aria-label': t('review.viewAria') },
+    ...(['pages', 'text'] as const).map((m) => h('button', { type: 'button', 'data-mode': m, 'aria-pressed': String(it.mode === m), onclick: () => setMode(m) }, t(m === 'pages' ? 'review.viewPages' : 'review.viewText')))) : null;
+
   const langSel = h('select', { id: 'doc-lang', onchange: (e: Event) => hooks.redetect((e.target as HTMLSelectElement).value as 'cs' | 'en') },
     h('option', { value: 'cs' }, t('lang.cs')), h('option', { value: 'en' }, t('lang.en')));
   langSel.value = it.lang;
@@ -169,6 +210,8 @@ export function renderReview(host: HTMLElement, it: Item, hooks: ReviewHooks): v
 
   paint();
   paintList();
+  paintAreas();
+  setMode(it.mode);
   host.append(
     h('header', { class: 'zahlavi' },
       h('div', {}, h('h1', { id: 'review-title', tabindex: -1 }, t('review.heading')), h('p', { id: 'doc-sub' }, it.name === SAMPLE ? t('review.sample') : it.name === PASTED ? t('kind.text') : `${it.name} · ${t(`kind.${it.kind}` as StringKey)}`)),
@@ -177,12 +220,13 @@ export function renderReview(host: HTMLElement, it: Item, hooks: ReviewHooks): v
       h('section', { 'aria-label': t('review.heading') },
         h('ul', { class: 'legenda' }, h('li', {}, h('i', {}), t('review.legendBar')), h('li', { class: 'l-necha' }, h('i', {}), t('review.legendOff'))),
         h('p', { class: 'navod' }, t('review.selHint')),
-        h('div', { class: 'stranka' }, h('h2', { class: 'stranka-nadpis' }, it.name === SAMPLE ? t('card.title') : it.name === PASTED ? t('kind.text') : it.name), preview),
+        h('div', { class: 'stranka' }, h('h2', { class: 'stranka-nadpis' }, it.name === SAMPLE ? t('card.title') : it.name === PASTED ? t('kind.text') : it.name), switcher, pagesHost, preview),
         h('div', { class: 'pod-papirem' },
-          redactBtn,
+          redactBtn, drawBtn,
           h('div', { class: 'pridat' }, h('label', { for: 'manual-text' }, t('review.manualLabel')),
             h('div', {}, manual, h('button', { type: 'button', class: 'vedlejsi', id: 'manual-go', onclick: addManual }, t('review.manualGo'))), manualMsg)),
-        join ? h('p', { class: 'hint' }, t('review.help')) : null,
+        join ? h('p', { class: 'hint', id: 'text-help' }, t('review.help')) : null,
+        isPdf ? h('p', { class: 'hint', id: 'pages-help' }, t('review.pagesHelp')) : null,
         it.kind === 'pdf' ? h('p', { class: 'hint' }, t('review.metaNote')) : null,
         h('div', { class: 'dolu' }, h('span', {}, t('review.groups')), h('a', { href: '#panel' }, t('review.toPanel')))),
       h('aside', { class: 'panel', id: 'panel', 'aria-label': t('review.groups') },
@@ -190,6 +234,7 @@ export function renderReview(host: HTMLElement, it: Item, hooks: ReviewHooks): v
           h('div', { class: 'ucel' }, h('label', { for: 'doc-lang' }, t('review.docLang')), langSel, h('p', { id: 'lang-badge' }, t('review.badge', { lang: t(`lang.${it.lang}` as StringKey) }))),
           ...it.doc?.warnings.map((w) => h('p', { class: 'zprava pozor' }, t('review.docWarn', { msg: w }))) ?? [],
           total,
+          isPdf ? areaList : null,
           h('div', { class: 'skupina-nadpis' }, h('span', {}, t('review.groups')), h('small', {}, t('review.counts'))),
           list),
         h('div', { class: 'stazeni' },

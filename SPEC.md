@@ -148,7 +148,7 @@ Tags: **[unit]** vitest (Node, may load the real model from `public/model/`), **
 - **Q1** Scope size: English rules + sample cost ~60 lines in the spike and measured 20/20, so M1 stays as is. *Fallback if part A overruns:* move NI/SSN/UK postcode/US ZIP to M2 and keep IBAN + card + `+` phone + English UI in M1.
 - **Q2** Redacted text in PDFs: `█` per character, so the bar width ≈ the original width (inherent to layout-preserving redaction). *Default:* accept; no fixed-width option in M1.
 - **Q3** English scans: `eng.traineddata` adds 4.1 MB. **ANSWERED (owner): yes, in M1** → M1-AC-37.
-- **Q4** PDF preview: extracted text, not page renders. *Default:* text in M1; `openPdfPreview` page view in M2.
+- **Q4** PDF preview: extracted text, not page renders. *Default:* text in M1; `openPdfPreview` page view in M2. **DELIVERED (owner request, 2026-12-27)** → M2-AC-01…03.
 - **Q5** First-visit size ≈ 33 MB. *Default:* precache shell + model; lazy-cache OCR and pdf.js assets on first use.
 - **Q6** Output file names `<base>_zacerneno.<ext>` / `<base>_redacted.<ext>`. *Default:* as stated.
 - **Q7** "Powered by newmean.ai" credit (requested, not required by the licence). *Default:* yes, on the About/licences panel together with the Apache-2.0 notices of `@newmean-ai/pii`, `@doccloak/core`, tesseract.js, pdf.js and the Liberation fonts (OFL).
@@ -157,3 +157,8 @@ Tags: **[unit]** vitest (Node, may load the real model from `public/model/`), **
 
 ### 11. Rejected alternatives
 DocCloak NER providers (83–343 MB, owner veto); pii `regex: true` (more over-masking, no Czech); onnxruntime engine (2.4 MB extra, the builtin engine is faster); Git LFS / committed binaries / runtime CDN fetch (ADR 0002); one worker doing everything with a DOM shim (ADR 0003); a UI framework (owner decision); Workbox (a hand-written SW of ~80 lines is enough); "model wins" overlap voting (ADR 0001); clipping a trailing "noise"/list-marker line from model spans, with or without a checksum test (ADR 0004: three variants each leaked a wrapped tail).
+
+### 12. M2 additions (page view and solid bars for scans)
+- **M2-AC-01** [unit, slow] `sample-scan.pdf`: in the output page image every found expected value's box is ≥ 95 % black pixels (solid marker bars on the value's ink, no paper-colour cover, no label); a rectangle drawn by hand is ≥ 99 % black and white without it; the text layer and a re-OCR of the output hold 0 expected strings.
+- **M2-AC-02** [e2e] For a PDF the review shows the rendered pages with the bars the output will paint (Stránky is the default; a Stránky / Text switch reaches the text preview). A click on a bar uncovers the value and unticks its row.
+- **M2-AC-03** [e2e] "Skrýt oblast" starts draw mode (Esc cancels, touch drag works); a dragged rectangle is listed as "Ručně skrytá oblast · strana N" with a remove button and is black in the downloaded PDF.

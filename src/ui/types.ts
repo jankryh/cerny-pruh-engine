@@ -1,5 +1,6 @@
 import type { Doc } from '../io/document';
 import type { Finding, Lang } from '../detect/types';
+import type { PdfPreview, PdfRegion } from '@doccloak/core/pdf';
 import type { StringKey } from './i18n';
 
 export type ItemStatus = 'queued' | 'running' | 'review' | 'error';
@@ -25,4 +26,10 @@ export interface Item {
   confirmed?: boolean;
   /** finding groups unfolded in the panel */
   expanded?: Set<string>;
+  /** areas hidden by hand on the page view (PDF only) */
+  manual?: PdfRegion[];
+  /** pdf.js opened once for the page view */
+  pv?: PdfPreview;
+  /** 'pages' is the default for a PDF */
+  mode?: 'pages' | 'text';
 }

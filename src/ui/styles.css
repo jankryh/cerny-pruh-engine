@@ -577,3 +577,27 @@ footer{margin-top:var(--s7)}
 @media (min-width:1024.02px){.panel{height:calc(100dvh - 18rem);min-height:24rem}}
 @media (max-width:1024px){.dolu{bottom:0;margin-inline:calc(-1*var(--s4));padding-bottom:calc(var(--s2) + env(safe-area-inset-bottom,0px));border-width:1px 0 0;box-shadow:0 -6px 8px -6px rgba(17,17,17,.2)}}
 #review .obsah>.hint{margin-top:calc(-1*var(--s3))}
+
+/* page view of a PDF: rendered pages with the output's black areas over them */
+.stranka .strany{display:grid;gap:var(--s4)}
+.pg{position:relative;width:100%;background:var(--plocha);border:1px solid var(--linka);overflow:hidden;touch-action:pan-y}
+.pg canvas{display:block;width:100%;height:100%}
+.vrstva{position:absolute;inset:0;pointer-events:none}
+.box{position:absolute;pointer-events:auto;box-sizing:border-box}
+.box.bar{background:#111}
+.box.bar:hover{background:#555}
+.box.fixed,.box.hand{pointer-events:none}
+.box.off{border:2px dashed var(--inkoust);cursor:pointer}
+.box.bar,.box.off{cursor:pointer}
+.box.fixed,.box.hand{cursor:default}
+.box:focus-visible{outline:3px solid #1a5fd0;outline-offset:2px}
+.kresli .pg{cursor:crosshair;touch-action:none}
+.kresli .box{pointer-events:none}
+.gumka{position:absolute;border:2px solid #1a5fd0;background:rgba(17,17,17,.45);pointer-events:none}
+.pohled{display:inline-flex;border:1px solid var(--inkoust);margin-top:var(--s2)}
+.pohled button{min-height:36px;padding:0 var(--s4);border:0;background:var(--bg);color:var(--inkoust);font:500 var(--fs-mala)/1 var(--sans);cursor:pointer}
+.pohled button[aria-pressed=true]{background:var(--inkoust);color:var(--bg)}
+.pohled button+button{border-left:1px solid var(--inkoust)}
+.oblasti{display:grid;gap:var(--s1);padding-block:var(--s2)}
+.oblasti li{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);font-size:var(--fs-mala)}
+.oblasti .vedlejsi{min-height:36px}

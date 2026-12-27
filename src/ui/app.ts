@@ -151,7 +151,7 @@ export function startApp(root: HTMLElement): void {
 
   async function outputOf(it: Item, ui: Lang, taken: Set<string>): Promise<{ name: string; blob: Blob; scanPages: number[] }> {
     if (it.kind === 'text') return { name: outputName(it.name, ui, taken), blob: new Blob([redactText(it.text, it.findings)], { type: 'text/plain;charset=utf-8' }), scanPages: [] };
-    const r = await writeDocument(it.doc!, it.findings, io());
+    const r = await writeDocument(it.doc!, it.findings, io(), it.manual);
     return { name: outputName(it.name, ui, taken), blob: r.blob, scanPages: r.scanPages };
   }
 

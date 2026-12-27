@@ -1,4 +1,7 @@
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { expect, test, CS, confirmAndDownload, expandAll, EN, docxText, download, foreign, fx, fileText, leaksIn, modelReady, selectInPreview, text, type Net } from './helpers';
 import type { Page } from '@playwright/test';
 import { nodeIo, reOcr } from '../helpers/io';
@@ -243,6 +246,7 @@ test.describe('part C documents', () => {
   test('M1-AC-34 err.verify: a short manual selection with a visible twin fails closed with a clear message naming the file', async ({ app: page }) => {
     await upload(page, 'sample.pdf');
     await expect(page.locator('#review')).toBeVisible({ timeout: 120_000 });
+    await page.locator('.pohled button[data-mode=text]').click();
     let hit = false;
     for (let n = 0; n < 12 && !hit; n++) {
       await selectInPreview(page, '12', n).catch(() => undefined);
@@ -252,7 +256,7 @@ test.describe('part C documents', () => {
       await page.locator('#download').click({ noWaitAfter: true });
       await expect(page.locator('#busy')).toBeHidden({ timeout: 120_000 });
       hit = await page.locator('#note[role=alert]').isVisible();
-      if (!hit) { await page.reload(); await upload(page, 'sample.pdf'); await expect(page.locator('#review')).toBeVisible({ timeout: 120_000 }); }
+      if (!hit) { await page.reload(); await upload(page, 'sample.pdf'); await expect(page.locator('#review')).toBeVisible({ timeout: 120_000 }); await page.locator('.pohled button[data-mode=text]').click(); }
     }
     expect(hit, 'some "12" with a visible twin must trip the verify guard').toBe(true);
     const msg = await page.locator('#note').innerText();
@@ -278,5 +282,68 @@ test.describe('design review panel', () => {
     }
     const panel = (await page.locator('.panel').boundingBox())!;
     expect(panel.y, 'panel top not under the header').toBeGreaterThanOrEqual(hdr.y + hdr.height);
+  });
+});
+
+test.describe('M2 page view of a scan PDF', () => {
+  async function open(page: Page): Promise<void> {
+    await upload(page, 'sample-scan.pdf');
+    await expect(page.locator('#review')).toBeVisible({ timeout: 180_000 });
+    await expect(page.locator('#pages canvas').first()).toBeVisible({ timeout: 60_000 });
+    await expect(page.locator('#pages .box.bar[data-ids]').first()).toBeVisible();
+  }
+
+  test('M2-AC-02 page view with bars; a click on a bar uncovers the value and unticks its row; Text switch works', async ({ app: page, net }) => {
+    await open(page);
+    const bars = page.locator('#pages .box.bar[data-ids]');
+    const before = await bars.count();
+    expect(before).toBeGreaterThanOrEqual(20);
+    const first = bars.first();
+    const ids = (await first.getAttribute('data-ids'))!.split(' ');
+    await first.click();
+    await expect(page.locator('#pages .box.off').first()).toBeVisible();
+    expect(await bars.count()).toBeLessThan(before);
+    await expandAll(page);
+    const row = page.locator('.rows input[type=checkbox]').filter({ has: page.locator('xpath=self::*') }).and(page.locator(`[data-ids~="${ids[0]}"]`));
+    await expect(row.first()).not.toBeChecked();
+    await page.locator('.pohled button[data-mode=text]').click();
+    await expect(page.locator('#preview')).toBeVisible();
+    await expect(page.locator('#pages')).toBeHidden();
+    await hygiene(page, net);
+  });
+
+  test('M2-AC-03 drag a rectangle: listed with a remove button, black in the downloaded PDF; Esc cancels draw mode', async ({ app: page, net }) => {
+    await open(page);
+    await page.locator('#draw-area').click();
+    await expect(page.locator('#draw-area')).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#draw-area')).toHaveAttribute('aria-pressed', 'false');
+    await page.locator('#draw-area').click();
+    const pg = page.locator('#pages .pg').first();
+    await pg.evaluate((e) => e.scrollIntoView({ block: 'end', behavior: 'instant' }));
+    const b = (await pg.boundingBox())!;
+    await page.mouse.move(b.x + b.width * 0.6, b.y + b.height * 0.9);
+    await page.mouse.down();
+    await page.mouse.move(b.x + b.width * 0.9, b.y + b.height * 0.95, { steps: 4 });
+    await page.mouse.up();
+    await expect(page.locator('#areas li')).toHaveCount(1);
+    await expect(page.locator('#areas li')).toContainText('Ručně skrytá oblast · strana 1');
+    await expect(page.locator('#pages .box.hand')).toHaveCount(1);
+    const d = await confirmAndDownload(page);
+    const dir = mkdtempSync(join(tmpdir(), 'm2-'));
+    writeFileSync(join(dir, 'o.pdf'), d.buf);
+    execFileSync('pdftoppm', ['-r', '72', '-gray', '-f', '1', '-l', '1', '-png', join(dir, 'o.pdf'), join(dir, 'p')]);
+    const png = readFileSync(join(dir, readdirSync(dir).find((f) => f.endsWith('.png'))!));
+    const { loadImage, createCanvas } = await import('@napi-rs/canvas');
+    const img = await loadImage(png);
+    const c = createCanvas(img.width, img.height);
+    const ctx = c.getContext('2d');
+    ctx.drawImage(img, 0, 0);
+    const x = Math.round(img.width * 0.75), y = Math.round(img.height * 0.925);
+    const px = ctx.getImageData(x - 5, y - 2, 10, 4).data;
+    expect(px[0], 'pixel inside the drawn area is black').toBeLessThan(40);
+    await page.locator('#areas button').click();
+    await expect(page.locator('#areas li')).toHaveCount(0);
+    await hygiene(page, net);
   });
 });

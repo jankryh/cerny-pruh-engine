@@ -9,13 +9,16 @@ Browser-only redaction of personal data in Czech documents (text, PDF incl. scan
 Vite + TypeScript (vanilla DOM, Web Worker), vitest, Playwright (Chromium). Detection: @newmean-ai/pii (self-hosted model) + own Czech rules. Documents: @doccloak/core (/pdf, /dom). Exact versions pinned. Hosting: Cloudflare Workers static assets, manual deploy.
 
 ## Commands
-- Install: `npm ci`
+- Install: `npm ci` (tests also need `pdftotext` from poppler-utils)
 - Build:   `npm run build`
 - Test:    `npm test` (unit) and `npm run e2e` (Playwright)
 - Lint:    `npm run lint`
 - Fixtures: `npm run fixtures`
 - Dist guard: `npm run check:dist`
 - Deploy (manual, staging): `npm run deploy` (the maintainer deploys)
+- **Gate (required before every handoff, same as CI):** `bash scripts/gate.sh` (lint, unit, build, e2e).
+  With a scope list: `GATE_SCOPE=<file of globs> bash scripts/gate.sh` fails on files outside it.
+- Lessons from past reviews: `docs/LESSONS.md` (read before planning or coding).
 
 ## Conventions
 - Branches: `feat/<card-id>-<slug>`; never push to `main`; merge via PR by the owner only.

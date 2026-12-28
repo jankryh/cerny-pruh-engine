@@ -9,7 +9,7 @@ Browser-only redaction of personal data in Czech documents (text, PDF incl. scan
 Vite + TypeScript (vanilla DOM, Web Worker), vitest, Playwright (Chromium). Detection: @newmean-ai/pii (self-hosted model) + own Czech rules. Documents: @doccloak/core (/pdf, /dom). Exact versions pinned. Hosting: Cloudflare Workers static assets, manual deploy.
 
 ## Commands
-- Install: `npm ci`
+- Install: `npm ci` (tests also need `pdftotext` from poppler-utils)
 - Build:   `npm run build`
 - Test:    `npm test` (unit) and `npm run e2e` (Playwright)
 - Lint:    `npm run lint`
